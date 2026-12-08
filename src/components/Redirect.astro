@@ -1,0 +1,27 @@
+---
+/** Static redirect page for legacy URLs (GitHub Pages has no server redirects). */
+interface Props {
+  /** Base-prefixed destination, e.g. "/lpe-blog/the-trojan/about/". */
+  to: string;
+}
+
+const { to } = Astro.props;
+const absolute = new URL(to, Astro.site ?? Astro.url.origin).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={absolute} />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={to}>{absolute}</a>.</p>
+    <script is:inline define:vars={{ to }}>
+      window.location.replace(to);
+    </script>
+  </body>
+</html>

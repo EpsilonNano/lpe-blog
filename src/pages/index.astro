@@ -1,26 +1,95 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PostCard from '../components/PostCard.astro';
-import { siteName, siteDescription } from '../site';
+import { getPublications, base } from '../publications';
 
-const posts = (
-  await getCollection('blog', ({ data }) => !data.draft)
-).sort(
-  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
-);
+const publications = getPublications().filter((p) => p.listed !== false);
+
+const features = [
+  {
+    title: 'Many blogs, one build',
+    body: 'One Astro project builds every publication in the repo and deploys them under one Pages site. Each publication gets its own URLs, branding, and content.',
+  },
+  {
+    title: 'Configuration, not code',
+    body: 'A publication is one TypeScript file and a folder of Markdown. Adding one never means editing the shared templates.',
+  },
+  {
+    title: 'Scoped per publication',
+    body: 'Posts, tags, archives, search, RSS, and galleries are filtered per publication. Nothing leaks between sites.',
+  },
+  {
+    title: 'Plain Markdown posts',
+    body: 'Frontmatter for title, date, author, tags, and drafts. Images are optimized automatically at build time.',
+  },
+  {
+    title: 'Static output',
+    body: 'The output is plain HTML, CSS, and a small script for the lightbox. No database, no server, no client framework.',
+  },
+  {
+    title: 'GitHub Pages deploys',
+    body: 'A GitHub Actions workflow builds and deploys the site on every push to main.',
+  },
+];
 ---
 
-<Base title={siteName} description={siteDescription}>
-  <h1>Latest stories</h1>
+<Base
+  title="LPE Blog — a multi-publication static site generator"
+  description="LPE Blog runs several independent blogs from one repository and one GitHub Pages deployment. Write Markdown, configure each publication in one file, push to deploy."
+>
+  <section class="hero">
+    <p class="eyebrow">Open source · Built with Astro</p>
+    <h1>LPE Blog</h1>
+    <p class="lede">
+      Run several independent blogs from one GitHub Pages deployment.
+      Write Markdown, write one small config file per publication, and push.
+    </p>
+    <div class="button-row">
+      <a class="button primary" href={`${base}/docs/`}>Get started</a>
+      <a class="button" href="https://github.com/EpsilonNano/lpe-blog" rel="noopener">
+        View on GitHub
+      </a>
+    </div>
+  </section>
 
-  {
-    posts.length === 0 ? (
-      <p>No stories published yet. Check back soon.</p>
-    ) : (
-      <div class="post-list">
-        {posts.map((post) => <PostCard post={post} />)}
-      </div>
-    )
-  }
+  <h2 class="section-heading">Why LPE Blog</h2>
+  <div class="feature-grid">
+    {
+      features.map((feature) => (
+        <div class="feature">
+          <h3>{feature.title}</h3>
+          <p>{feature.body}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <h2 class="section-heading">Publications</h2>
+  <p>Both of these are built from the same code. They differ only in their config files and content.</p>
+  <div class="publication-grid">
+    {
+      publications.map((pub) => (
+        <a class="publication-card" href={`${base}/${pub.slug}/`}>
+          <h3>{pub.name}</h3>
+          <p>{pub.description}</p>
+          <span class="card-link">Visit {pub.name} →</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2 class="section-heading">Quick start</h2>
+  <p>Adding a publication takes three steps:</p>
+  <pre class="terminal"><code>{`# 1. Add a publication config
+$EDITOR src/publications/my-publication.ts
+
+# 2. Add its content
+mkdir -p src/content/my-publication/posts
+$EDITOR src/content/my-publication/posts/hello.md
+
+# 3. Build
+npm run build`}</code></pre>
+  <p>
+    The new publication is then live at <code>{base}/my-publication/</code>.
+    The <a href={`${base}/docs/`}>documentation</a> covers theming, galleries, feeds, and deployment.
+  </p>
 </Base>

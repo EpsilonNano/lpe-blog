@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { publicationPaths } from '../../lib/static-paths';
+import { getPublishedPosts } from '../../lib/content';
+import { base, featureEnabled } from '../../publications';
+
+export const getStaticPaths = publicationPaths;
+
+const { publication } = Astro.props;
+const posts = await getPublishedPosts(publication.slug);
+const title = publication.seo?.title ?? publication.name;
+---
+
+<Base title={title} description={publication.description} publication={publication}>
+  <header class="pub-header">
+    <h1>{publication.name}</h1>
+    <p class="lede">{publication.description}</p>
+  </header>
+
+  {
+    posts.length === 0 ? (
+      <p>No stories published yet. Check back soon.</p>
+    ) : (
+      <div class="post-list">
+        {posts.map((post) => (
+          <PostCard post={post} publication={publication} />
+        ))}
+      </div>
+    )
+  }
+
+  {
+    featureEnabled(publication, 'rss') && (
+      <p class="post-meta" style="margin-top: 2rem">
+        <a href={`${base}/${publication.slug}/subscribe/`}>Subscribe by RSS</a>
+      </p>
+    )
+  }
+</Base>

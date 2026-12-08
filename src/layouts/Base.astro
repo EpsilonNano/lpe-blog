@@ -4,34 +4,103 @@ import '@fontsource-variable/figtree/wght-italic.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { siteDescription, base } from '../site';
+import type { Publication } from '../publications';
+import { base } from '../publications';
 
 interface Props {
   title: string;
   description?: string;
+  /** When set, the page is rendered in the context of a publication. */
+  publication?: Publication;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  /** Absolute URL or base-relative path for the Open Graph image. */
+  ogImage?: string;
+  noindex?: boolean;
 }
 
-const { title, description = siteDescription } = Astro.props;
+const {
+  title,
+  description,
+  publication,
+  ogType = 'website',
+  publishedTime,
+  ogImage,
+  noindex = false,
+} = Astro.props;
+
+const fallbackDescription = publication?.seo?.description ?? publication?.description;
+const metaDescription = description ?? fallbackDescription ?? 'LPE Blog builds static blogs from Markdown and a config file. Host several independent publications on one GitHub Pages site.';
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
+const ogImageUrl = ogImage
+  ? new URL(ogImage, new URL(base + '/', Astro.site ?? Astro.url.origin)).href
+  : undefined;
+const favicon = publication?.favicon
+  ? `${base}/${publication.favicon}`
+  : `${base}/favicon.svg`;
+
+const theme = publication?.theme;
+const accentVars = theme
+  ? `--accent-light: ${theme.accent}; --accent-dark: ${theme.accentDark ?? theme.accent};`
+  : undefined;
+
+const organization = publication?.organization ?? publication?.name;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={accentVars}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta name="description" content={metaDescription} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     <link rel="icon" href={`${base}/favicon.ico`} sizes="32x32" />
-    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <link rel="apple-touch-icon" href={publication?.touchIcon ? `${base}/${publication.touchIcon}` : `${base}/apple-touch-icon.png`} />
+    {publication && publication.features?.rss !== false && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${publication.name} RSS`}
+        href={`${base}/${publication.slug}/rss.xml`}
+      />
+    )}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={publication?.name ?? 'LPE Blog'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime.toISOString()} />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
+    {ogType === 'article' && publication && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: title,
+          description: metaDescription,
+          datePublished: publishedTime?.toISOString(),
+          author: organization ? { '@type': 'Organization', name: organization } : undefined,
+          publisher: organization ? { '@type': 'Organization', name: organization } : undefined,
+          mainEntityOfPage: canonicalUrl,
+        })}
+      />
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header publication={publication} />
     <main id="main" class="container">
       <slot />
     </main>
-    <Footer />
+    <Footer publication={publication} />
   </body>
 </html>

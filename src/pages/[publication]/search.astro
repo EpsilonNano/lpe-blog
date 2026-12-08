@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublications, featureEnabled, base } from '../../publications';
+
+export async function getStaticPaths() {
+  return getPublications()
+    .filter((p) => featureEnabled(p, 'search'))
+    .map((p) => ({
+      params: { publication: p.slug },
+      props: { publication: p },
+    }));
+}
+
+const { publication } = Astro.props;
+const indexUrl = `${base}/${publication.slug}/search-index.json`;
+---
+
+<Base
+  title={`Search — ${publication.name}`}
+  description={`Search posts in ${publication.name}.`}
+  publication={publication}
+  noindex={true}
+>
+  <h1>Search</h1>
+  <form class="search-box" role="search" id="search-form">
+    <input
+      type="search"
+      id="search-input"
+      name="q"
+      placeholder={`Search ${publication.name}…`}
+      aria-label={`Search ${publication.name}`}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+  </form>
+  <p class="post-meta" id="search-status" role="status">Type to search posts.</p>
+  <ul class="search-results" id="search-results" data-index-url={indexUrl}></ul>
+</Base>
+
+<script>
+  interface SearchEntry {
+    title: string;
+    description: string;
+    author: string;
+    tags: string[];
+    date: string;
+    url: string;
+  }
+
+  const resultsEl = document.getElementById('search-results');
+  const statusEl = document.getElementById('search-status');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const form = document.getElementById('search-form');
+
+  if (resultsEl && statusEl && input && form) {
+    let entries: SearchEntry[] | null = null;
+    let loading: Promise<SearchEntry[]> | null = null;
+
+    const load = (): Promise<SearchEntry[]> => {
+      if (entries) return Promise.resolve(entries);
+      if (!loading) {
+        loading = fetch(resultsEl.dataset.indexUrl!)
+          .then((res) => (res.ok ? res.json() : []))
+          .then((data: SearchEntry[]) => (entries = data))
+          .catch(() => (entries = []));
+      }
+      return loading;
+    };
+
+    const escapeHtml = (s: string) =>
+      s.replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string)
+      );
+
+    const render = (matches: SearchEntry[], query: string) => {
+      if (!query) {
+        resultsEl.innerHTML = '';
+        statusEl.textContent = 'Type to search posts.';
+        return;
+      }
+      statusEl.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”`;
+      resultsEl.innerHTML = matches
+        .map(
+          (post) => `<li>
+            <a href="${escapeHtml(post.url)}"><strong>${escapeHtml(post.title)}</strong></a>
+            <div class="result-meta">${escapeHtml(post.date)} · ${escapeHtml(post.author)}${
+              post.tags.length ? ' · ' + post.tags.map(escapeHtml).join(', ') : ''
+            }</div>
+            <div>${escapeHtml(post.description)}</div>
+          </li>`
+        )
+        .join('');
+    };
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(async () => {
+        const query = input.value.trim().toLowerCase();
+        const all = await load();
+        if (!query) return render([], '');
+        const matches = all.filter((post) =>
+          [post.title, post.description, post.author, post.tags.join(' ')]
+            .join(' ')
+            .toLowerCase()
+            .includes(query)
+        );
+        render(matches.slice(0, 50), query);
+      }, 120);
+    });
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+  }
+</script>

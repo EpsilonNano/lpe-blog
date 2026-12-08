@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublications, featureEnabled, base } from '../../publications';
+
+export async function getStaticPaths() {
+  return getPublications()
+    .filter((p) => featureEnabled(p, 'rss'))
+    .map((p) => ({
+      params: { publication: p.slug },
+      props: { publication: p },
+    }));
+}
+
+const { publication } = Astro.props;
+const feedUrl = `${base}/${publication.slug}/rss.xml`;
+const absoluteFeedUrl = new URL(feedUrl, Astro.site ?? Astro.url.origin).href;
+---
+
+<Base
+  title={`Subscribe — ${publication.name}`}
+  description={`Get new ${publication.name} posts in an RSS reader.`}
+  publication={publication}
+>
+  <article class="prose">
+    <h1>Subscribe to {publication.name}</h1>
+    <p>
+      {publication.name} publishes an RSS feed. Paste this address into any feed reader
+      and new posts will show up there automatically:
+    </p>
+
+    <div class="feed-actions">
+      <input
+        id="feed-url"
+        class="feed-url"
+        type="text"
+        readonly
+        value={absoluteFeedUrl}
+        aria-label="Feed address"
+      />
+      <button id="copy-feed-url" type="button">Copy</button>
+      <span id="copy-status" role="status" aria-live="polite"></span>
+    </div>
+
+    <p>
+      <a href={feedUrl}>Open the raw feed</a> (an XML file). Your browser will probably
+      show it as plain structured text. That is normal; feed readers understand it.
+    </p>
+
+    <h2>New to RSS?</h2>
+    <p>
+      RSS (Really Simple Syndication) is a standard for following sites without an
+      algorithm or an account. You pick a reader app, add the address above, and it
+      collects new posts for you. Any reader works, for example Feedly, Inoreader,
+      NetNewsWire, or the RSS reader built into Firefox and Thunderbird. Some
+      browsers can also follow feeds directly.
+    </p>
+  </article>
+
+  <script>
+    const input = document.getElementById('feed-url') as HTMLInputElement | null;
+    const button = document.getElementById('copy-feed-url');
+    const status = document.getElementById('copy-status');
+    button?.addEventListener('click', async () => {
+      if (!input || !status) return;
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = 'Copied.';
+      } catch {
+        input.select();
+        status.textContent = 'Press Ctrl+C to copy.';
+      }
+    });
+  </script>
+</Base>

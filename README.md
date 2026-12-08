@@ -1,70 +1,156 @@
 # LPE Blog
 
-A lightweight, statically hosted publication built with Astro and deployed to GitHub Pages.
+A multi-publication static site generator built with [Astro](https://astro.build). One repository and one GitHub Pages deployment can host any number of independent publications, each with its own URLs, branding, navigation, and feeds.
 
-## For writers
+LPE Blog itself is a generic open-source project. **The Trojan** (the North Park Collegiate Students' Council site) is its first real-world publication and lives at `/lpe-blog/the-trojan/`. A demo publication lives at `/lpe-blog/demo/`.
 
-You only need to edit files in `src/content/blog/`.
+## What's inside
 
-1. Copy `src/content/blog/template.md`.
-2. Rename it something short and unique, for example `2026-05-homecoming.md`.
-3. Edit the YAML at the top:
-   - `title`
-   - `description`
-   - `publishDate`
-   - `author`
-   - `tags`
-   - `draft`: set to `false` when the story is ready
-4. Write the story below the second `---`.
-5. Commit and push.
+| Path | Publication |
+| --- | --- |
+| `/lpe-blog/` | LPE Blog platform landing page |
+| `/lpe-blog/docs/` | Full documentation |
+| `/lpe-blog/the-trojan/` | The Trojan — NPC Students' Council publication |
+| `/lpe-blog/demo/` | Demo publication (showcases every feature) |
 
-## Adding images
+Everything is static HTML generated at build time. There is no server, database, or client-side framework.
 
-Put image files in `src/content/blog/images/`.
-
-**In the body of a post**, reference them with a relative path. They will render at the content width with rounded corners:
-
-```markdown
-![Short description](./images/your-image.jpg)
-```
-
-**As a thumbnail** on the home page card, add an optional `thumbnail:` field in the frontmatter:
-
-```yaml
-thumbnail: ./images/your-thumb.jpg
-```
-
-Do not edit `src/pages/`, `src/components/`, or `src/layouts/` unless you are changing the site itself.
-
-## For maintainers
-
-The site name and description shown across the site are set in `src/site.ts`.
-
-### Deployment
-
-The site is configured for `EpsilonNano/lpe-blog` and deploys automatically
-to GitHub Pages on every push to `main`.
-
-If you fork this repository for a different site:
-
-1. Change `site` and `base` in `astro.config.mjs` to match your username and repo name.
-2. Run `npm install` and commit `package-lock.json`.
-3. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-
-### Local development
+## Quick start
 
 ```bash
 npm install
-npm run dev
+npm run dev       # dev server at http://localhost:4321/lpe-blog/
 ```
-
-### Build
 
 ```bash
-npm run build
-npm run preview
+npm run build     # static build into dist/
+npm run preview   # serve the production build locally
 ```
 
-## Theme
+## How it works
 
-The site follows the operating system’s light or dark color scheme using `prefers-color-scheme`. There is no toggle, no cookie, and no client-side storage.
+- **Publications are data.** Each publication is one TypeScript file in `src/publications/` (auto-discovered) plus Markdown content in `src/content/<slug>/`.
+- **One engine.** All publications share the same routes (`src/pages/[publication]/`), layouts, and components. Publication identity flows through explicit props, never through URL sniffing or globals.
+- **Isolation by default.** Posts belong to exactly one publication. Homepages, tags, archives, search, RSS, and galleries are scoped per publication. Identical post slugs may exist in different publications.
+
+```
+src/
+├── publications/         # Publication registry + one config per publication
+│   ├── index.ts          #   auto-discovers every *.ts config in this folder
+│   ├── types.ts
+│   ├── the-trojan.ts
+│   └── demo.ts
+├── content/
+│   ├── the-trojan/
+│   │   ├── posts/        # Markdown posts (filename = URL slug)
+│   │   ├── pages/        # Optional standalone pages (e.g. about.md)
+│   │   └── images/
+│   └── demo/…
+├── pages/
+│   ├── index.astro       # Platform landing page
+│   ├── docs/             # Documentation
+│   └── [publication]/    # All publication-scoped routes
+├── components/           # Shared components (Header, Footer, PostCard, Gallery, …)
+├── layouts/              # Base + article layouts
+└── styles/global.css     # One stylesheet, themed per publication via CSS variables
+```
+
+## Creating a publication
+
+1. **Add a config** at `src/publications/my-pub.ts`:
+
+   ```ts
+   import type { Publication } from './types';
+
+   const myPub: Publication = {
+     slug: 'my-pub',                    // URL: /lpe-blog/my-pub/
+     name: 'My Publication',
+     description: 'What this publication is about.',
+     organization: 'My Organization',
+     theme: { accent: '#0b5fff', accentDark: '#6ea8ff' },
+     nav: [
+       { label: 'About', href: '/about/' },
+       { label: 'Archive', href: '/archive/' },
+     ],
+     features: { gallery: true, tags: true, archive: true, search: true, rss: true },
+   };
+
+   export default myPub;
+   ```
+
+2. **Add content**:
+
+   ```bash
+   mkdir -p src/content/my-pub/posts
+   ```
+
+   ```markdown
+   ---
+   title: "Hello, world"
+   description: "My first post."
+   publishDate: 2026-12-01
+   author: "Your Name"
+   tags: ["news"]
+   ---
+
+   Write in Markdown.
+   ```
+
+3. **Build.** The publication is live at `/lpe-blog/my-pub/` with a homepage, post pages, tags, archive, search, RSS, and an optional gallery page. No engine changes required.
+
+Slugs must be lowercase letters, digits, and hyphens, and may not use reserved platform slugs (`docs`, `about`, `blog`, `404`, `posts`, …). The build fails with a clear error otherwise.
+
+## Writing posts
+
+- Posts live in `src/content/<publication>/posts/<slug>.md`; the filename becomes the URL slug.
+- Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`, `gallery`, `externalGallery`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
+- Images live in `src/content/<publication>/images/` and are referenced relatively (`../images/photo.webp`); they're optimized at build time.
+- `draft: true` hides a post everywhere (listings, feeds, tags, search, output).
+
+## Galleries
+
+Any post can carry a gallery — responsive grid, lazy-loaded, build-time optimized images, keyboard-accessible lightbox:
+
+```yaml
+gallery:
+  - src: ../images/stage.webp
+    alt: "Wide shot of the lit stage"
+    caption: "Opening number"
+externalGallery:
+  url: "https://example.com/gallery"
+  label: "View the full gallery"
+  accessNotice: "Access requires a school account"
+```
+
+- `gallery` is for images committed to this repository — only publish what you're allowed to make public.
+- `externalGallery` links out to a full-resolution gallery hosted elsewhere (e.g. a school-gated Microsoft SharePoint gallery). LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service.
+- Each publication gets `/<pub>/gallery/` automatically, aggregating galleries from its own posts. Disable with `features: { gallery: false }`.
+
+## Configuration reference
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `slug` | string, required | URL slug; lowercase, digits, hyphens |
+| `name` | string, required | Display name |
+| `description` | string, required | One-liner (SEO + showcase cards) |
+| `organization` | string? | Publisher; used in copyright and structured data |
+| `logo` / `favicon` / `touchIcon` | string? | Paths under `public/`, e.g. `publications/my-pub/logo.svg` |
+| `theme.accent` / `theme.accentDark` | string? | Accent color in light/dark mode |
+| `nav` | `{ label, href }[]?` | `/`-rooted hrefs resolve inside the publication; absolute URLs are used as-is. Defaults to Home. |
+| `footer.text` | string? | Copyright line |
+| `footer.showAttribution` | boolean? | Show "Powered by LPE Blog" (default `true`) |
+| `socials` | `{ label, href }[]?` | Footer links |
+| `seo` | `{ title, description, image }?` | SEO overrides |
+| `features` | object? | `gallery`, `tags`, `archive`, `search`, `rss` — each defaults to `true` |
+| `listed` | boolean? | Show in the platform showcase (default `true`) |
+
+## Forking / redeploying elsewhere
+
+1. Change `site` and `base` in `astro.config.mjs` (all internal links derive from `base`).
+2. `npm install`, commit `package-lock.json`.
+3. In **Settings → Pages**, set the source to **GitHub Actions**. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
+
+## Documentation
+
+Full documentation (routing, theming, feeds, legacy redirects, deployment) lives at [`/lpe-blog/docs/`](https://epsilonnano.github.io/lpe-blog/docs/) and in [`src/pages/docs/index.astro`](src/pages/docs/index.astro).
+

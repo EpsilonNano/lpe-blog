@@ -1,0 +1,17 @@
+---
+interface Props {
+  url: string;
+  label: string;
+  accessNotice?: string;
+}
+
+const { url, label, accessNotice } = Astro.props;
+---
+
+<aside class="external-gallery">
+  <strong>Photo gallery</strong>
+  <p>
+    <a href={url} rel="noopener" target="_blank">{label} →</a>
+  </p>
+  {accessNotice && <p class="notice">{accessNotice}</p>}
+</aside>

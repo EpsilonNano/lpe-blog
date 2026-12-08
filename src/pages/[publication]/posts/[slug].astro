@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import { publicationOfId, entrySlug, getPublication } from '../../../publications';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+
+  return posts
+    .map((post) => {
+      const publication = getPublication(publicationOfId(post.id));
+      if (!publication) return undefined;
+      return {
+        params: { publication: publication.slug, slug: entrySlug(post.id) },
+        props: { post, publication },
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
+}
+
+const { post, publication } = Astro.props;
+const { Content } = await render(post);
+---
+
+<ArticleLayout post={post} publication={publication}>
+  <Content />
+</ArticleLayout>

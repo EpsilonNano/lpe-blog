@@ -1,11 +1,48 @@
 ---
-import { siteName } from '../site';
+import type { Publication } from '../publications';
+import { base, publicationBase, featureEnabled } from '../publications';
 
+interface Props {
+  publication?: Publication;
+}
+
+const { publication } = Astro.props;
 const year = new Date().getFullYear();
+const attribution = publication ? publication.footer?.showAttribution !== false : false;
+const footerText = publication
+  ? publication.footer?.text ?? publication.name
+  : 'LPE Blog';
 ---
 
 <footer class="site-footer">
   <div class="container">
-    <p>&copy; {year} {siteName}.</p>
+    <div class="footer-inner">
+      <p style="margin:0">&copy; {year} {footerText}.</p>
+      {
+        publication ? (
+          <nav aria-label="Footer">
+            {featureEnabled(publication, 'rss') && (
+              <a href={`${publicationBase(publication)}/subscribe/`} title="How to subscribe by RSS">RSS</a>
+            )}
+            {publication.socials?.map((social) => (
+              <a href={social.href} rel="noopener">{social.label}</a>
+            ))}
+          </nav>
+        ) : (
+          <nav aria-label="Footer">
+            <a href={`${base}/docs/`}>Docs</a>
+            <a href="https://github.com/EpsilonNano/lpe-blog" rel="noopener">GitHub</a>
+          </nav>
+        )
+      }
+    </div>
+    {
+      attribution && (
+        <span class="attribution">
+          Powered by{' '}
+          <a href={`${base}/`}>LPE Blog</a>.
+        </span>
+      )
+    }
   </div>
 </footer>

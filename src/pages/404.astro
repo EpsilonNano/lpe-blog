@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { siteName, base } from '../site';
+import { base } from '../publications';
 ---
 
-<Base title={`Page not found — ${siteName}`}>
+<Base title="Page not found — LPE Blog" noindex={true}>
   <div class="not-found">
     <h1>404</h1>
     <p>That page does not exist.</p>
-    <p><a href={`${base}/`}>Go home</a></p>
+    <p><a href={`${base}/`}>Go to the LPE Blog home page</a> or <a href={`${base}/docs/`}>read the docs</a>.</p>
   </div>
 </Base>

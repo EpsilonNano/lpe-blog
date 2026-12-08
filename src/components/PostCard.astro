@@ -1,14 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
-import { base } from '../site';
+import type { Publication } from '../publications';
+import { base } from '../publications';
+import { postSlug, type Post } from '../lib/content';
 
 interface Props {
-  post: CollectionEntry<'blog'>;
+  post: Post;
+  publication: Publication;
 }
 
-const { post } = Astro.props;
-const slug = post.id.replace(/\.md$/, '');
+const { post, publication } = Astro.props;
+const slug = postSlug(post);
+const href = `${base}/${publication.slug}/posts/${slug}/`;
 const date = post.data.publishDate.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -30,7 +33,7 @@ const date = post.data.publishDate.toLocaleDateString('en-US', {
     )
   }
   <h2>
-    <a href={`${base}/blog/${slug}/`}>{post.data.title}</a>
+    <a href={href}>{post.data.title}</a>
   </h2>
   <p class="post-meta">
     <time datetime={post.data.publishDate.toISOString()}>{date}</time>

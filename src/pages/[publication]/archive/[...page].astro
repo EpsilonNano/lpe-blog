@@ -1,0 +1,72 @@
+---
+import type { GetStaticPathsOptions } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPublications, featureEnabled, publicationOfId, base } from '../../../publications';
+import { getPublishedPosts, postSlug } from '../../../lib/content';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const allPosts = await getPublishedPosts();
+  const paths = [];
+
+  for (const publication of getPublications()) {
+    if (!featureEnabled(publication, 'archive')) continue;
+    const posts = allPosts.filter((p) => publicationOfId(p.id) === publication.slug);
+    if (posts.length === 0) continue;
+    paths.push(
+      ...paginate(posts, {
+        pageSize: 20,
+        params: { publication: publication.slug },
+        props: { publication },
+      })
+    );
+  }
+
+  return paths;
+}
+
+const { publication, page } = Astro.props;
+const byYear = new Map<number, typeof page.data>();
+for (const post of page.data) {
+  const year = post.data.publishDate.getUTCFullYear();
+  const group = byYear.get(year) ?? [];
+  group.push(post);
+  byYear.set(year, group);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<Base
+  title={`Archive — ${publication.name}`}
+  description={`All posts published by ${publication.name}.`}
+  publication={publication}
+>
+  <h1>Archive</h1>
+  <p class="post-meta">{page.total} {page.total === 1 ? 'post' : 'posts'}</p>
+
+  {
+    years.map((year) => (
+      <section>
+        <h2>{year}</h2>
+        <ul class="archive-list">
+          {byYear.get(year)!.map((post) => (
+            <li>
+              <time datetime={post.data.publishDate.toISOString()}>
+                {post.data.publishDate.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: 'UTC',
+                })}
+              </time>
+              <a href={`${base}/${publication.slug}/posts/${postSlug(post)}/`}>
+                {post.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <Pagination page={page} label="archive pages" />
+</Base>

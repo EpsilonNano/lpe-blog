@@ -1,12 +1,41 @@
 ---
-import { siteName, base } from '../site';
+import type { Publication } from '../publications';
+import { base, resolveNav, publicationBase } from '../publications';
+
+interface Props {
+  publication?: Publication;
+}
+
+const { publication } = Astro.props;
+const home = publication ? `${publicationBase(publication)}/` : `${base}/`;
+const nav = publication
+  ? resolveNav(publication)
+  : [
+      { label: 'Docs', href: `${base}/docs/`, external: false },
+      { label: 'GitHub', href: 'https://github.com/EpsilonNano/lpe-blog', external: true },
+    ];
+const name = publication?.name ?? 'LPE Blog';
+const logo = publication?.logo ? `${base}/${publication.logo}` : undefined;
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="site-title" href={`${base}/`}>{siteName}</a>
+    <a class="site-brand" href={home}>
+      {logo && <img class="site-logo" src={logo} alt="" width="32" height="32" />}
+      <span>{name}</span>
+    </a>
     <nav aria-label="Primary">
-      <a href={`${base}/about/`}>About</a>
+      {
+        nav.map((item) =>
+          item.external ? (
+            <a href={item.href} rel="noopener">
+              {item.label}
+            </a>
+          ) : (
+            <a href={item.href}>{item.label}</a>
+          )
+        )
+      }
     </nav>
   </div>
 </header>

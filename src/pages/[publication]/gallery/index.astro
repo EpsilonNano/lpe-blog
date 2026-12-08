@@ -1,0 +1,71 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Gallery from '../../../components/Gallery.astro';
+import { getPublications, featureEnabled, publicationOfId, base } from '../../../publications';
+import { getPublishedPosts, postSlug } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  return getPublications()
+    .filter((p) => featureEnabled(p, 'gallery'))
+    .map((publication) => ({
+      params: { publication: publication.slug },
+      props: {
+        publication,
+        galleryPosts: allPosts.filter(
+          (p) =>
+            publicationOfId(p.id) === publication.slug &&
+            ((p.data.gallery && p.data.gallery.length > 0) || p.data.externalGallery)
+        ),
+      },
+    }));
+}
+
+const { publication, galleryPosts } = Astro.props;
+const photoCount = galleryPosts.reduce(
+  (sum, p) => sum + (p.data.gallery?.length ?? 0),
+  0
+);
+---
+
+<Base
+  title={`Gallery — ${publication.name}`}
+  description={`Photo galleries from ${publication.name}.`}
+  publication={publication}
+>
+  <h1>Gallery</h1>
+  {
+    galleryPosts.length === 0 ? (
+      <p>No galleries published yet.</p>
+    ) : (
+      <>
+        <p class="post-meta">
+          {photoCount} {photoCount === 1 ? 'photo' : 'photos'} across {galleryPosts.length}{' '}
+          {galleryPosts.length === 1 ? 'story' : 'stories'}
+        </p>
+        {galleryPosts.map((post) => (
+          <section>
+            <h2>
+              <a href={`${base}/${publication.slug}/posts/${postSlug(post)}/`}>
+                {post.data.title}
+              </a>
+            </h2>
+            {post.data.gallery && post.data.gallery.length > 0 && (
+              <Gallery images={post.data.gallery} />
+            )}
+            {post.data.externalGallery && (
+              <p>
+                <a href={post.data.externalGallery.url} rel="noopener" target="_blank">
+                  {post.data.externalGallery.label} →
+                </a>
+                {post.data.externalGallery.accessNotice && (
+                  <span class="post-meta"> · {post.data.externalGallery.accessNotice}</span>
+                )}
+              </p>
+            )}
+          </section>
+        ))}
+      </>
+    )
+  }
+</Base>

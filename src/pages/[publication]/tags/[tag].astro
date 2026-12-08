@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPublications, featureEnabled, publicationOfId, base, tagSlug } from '../../../publications';
+import { getPublishedPosts, postsWithTag } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  const paths = [];
+
+  for (const publication of getPublications()) {
+    if (!featureEnabled(publication, 'tags')) continue;
+    const posts = allPosts.filter((p) => publicationOfId(p.id) === publication.slug);
+    const tagNames = new Map<string, string>();
+    for (const post of posts) {
+      for (const tag of post.data.tags) {
+        const slug = tagSlug(tag);
+        if (slug && !tagNames.has(slug)) tagNames.set(slug, tag);
+      }
+    }
+    for (const [slug, tag] of tagNames) {
+      paths.push({
+        params: { publication: publication.slug, tag: slug },
+        props: { publication, tag },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { publication, tag } = Astro.props;
+const posts = postsWithTag(
+  (await getPublishedPosts(publication.slug)),
+  tag
+);
+---
+
+<Base
+  title={`Tagged “${tag}” — ${publication.name}`}
+  description={`Posts tagged “${tag}” in ${publication.name}.`}
+  publication={publication}
+>
+  <p><a class="back-link" href={`${base}/${publication.slug}/tags/`}>← All tags</a></p>
+  <h1>Tagged “{tag}”</h1>
+  <div class="post-list">
+    {posts.map((post) => <PostCard post={post} publication={publication} />)}
+  </div>
+</Base>

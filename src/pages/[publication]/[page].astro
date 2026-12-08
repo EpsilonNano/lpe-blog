@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPublication, publicationOfId, entrySlug } from '../../publications';
+
+export async function getStaticPaths() {
+  const RESERVED = new Set(['posts', 'tags', 'archive', 'gallery', 'search', 'rss.xml', 'subscribe']);
+  const pages = await getCollection('pages');
+
+  return pages.flatMap((page) => {
+    const publication = getPublication(publicationOfId(page.id));
+    const slug = entrySlug(page.id);
+    if (!publication) return [];
+    if (RESERVED.has(slug)) {
+      throw new Error(
+        `Page "${page.id}" uses reserved slug "${slug}" for publication "${publication.slug}". Rename the file.`
+      );
+    }
+    return [
+      {
+        params: { publication: publication.slug, page: slug },
+        props: { page, publication },
+      },
+    ];
+  });
+}
+
+const { page, publication } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Base
+  title={`${page.data.title} — ${publication.name}`}
+  description={page.data.description}
+  publication={publication}
+>
+  <article class="prose">
+    <Content />
+  </article>
+</Base>
