@@ -1,6 +1,6 @@
 ---
 title: "Tags, Dates, and Other Metadata"
-description: "How frontmatter drives dates, authors, tags, ordering, RSS, and tag pages in an LPE Blog publication."
+description: "How frontmatter drives dates, authors, tags, ordering, RSS, and search in an LPE Blog publication."
 publishDate: 2026-11-20
 author: "LPE Blog Team"
 tags: ["demo", "metadata"]
@@ -23,10 +23,10 @@ thumbnail: ./images/demo-cover.webp         # optional card image
 
 ## What it powers
 
-- **Ordering.** The homepage, archive, and feeds sort by `publishDate`, newest first.
-- **Tags.** The [tags index](/lpe-blog/demo/tags/) lists every tag in this publication and links to one page per tag.
+- **Ordering.** The homepage and the RSS feed sort by `publishDate`, newest first.
+- **Tags.** Tags are metadata, not pages — there is no tag index. They are searchable: typing a tag into the header search bar finds every post carrying it.
 - **Feeds.** The [RSS feed](/lpe-blog/demo/subscribe/) is built from this same metadata.
-- **Search.** The [search page](/lpe-blog/demo/search/) indexes title, description, author, and tags.
+- **Search.** The header search bar (and the [search page](/lpe-blog/demo/search/) as a fallback) indexes title, description, author, and tags.
 - **Cards.** The thumbnail above shows up on post listings.
 
 None of this metadata mixes with the other publications in the same repository. Each publication has its own posts, tags, feed, and search index.

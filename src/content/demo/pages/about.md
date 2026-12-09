@@ -10,8 +10,7 @@ The LPE Demo exists to show what [LPE Blog](/lpe-blog/) can do. It runs on the s
 ## Things to try
 
 - Read the [posts](/lpe-blog/demo/), each of which demonstrates a different feature.
-- Open the [gallery](/lpe-blog/demo/gallery/) to see aggregated photo galleries.
-- Check the [tags](/lpe-blog/demo/tags/), [archive](/lpe-blog/demo/archive/), and [search](/lpe-blog/demo/search/) pages.
+- Try the search bar in the header (or the [search page](/lpe-blog/demo/search/)) — it indexes titles, descriptions, authors, and tags.
 - Subscribe via the [RSS feed](/lpe-blog/demo/subscribe/).
 
 To build your own publication, see the [documentation](/lpe-blog/docs/).

@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { getPublication, publicationOfId, entrySlug } from '../../publications';
 
 export async function getStaticPaths() {
-  const RESERVED = new Set(['posts', 'tags', 'archive', 'gallery', 'search', 'rss.xml', 'subscribe']);
+  const RESERVED = new Set(['posts', 'search', 'rss.xml', 'subscribe']);
   const pages = await getCollection('pages');
 
   return pages.flatMap((page) => {

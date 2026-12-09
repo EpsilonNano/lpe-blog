@@ -13,12 +13,9 @@ const myPub: Publication = {
   // logo: 'publications/my-pub/logo.svg',
   // favicon: 'publications/my-pub/favicon.svg',
   theme: { accent: '#0b5fff', accentDark: '#6ea8ff' },
-  nav: [
-    { label: 'About', href: '/about/' },
-    { label: 'Archive', href: '/archive/' },
-  ],
+  nav: [{ label: 'About', href: '/about/' }],
   footer: { text: 'My Organization', showAttribution: true },
-  features: { gallery: true, tags: true, archive: true, search: true, rss: true },
+  features: { search: true, rss: true },
 };
 
 export default myPub;`;
@@ -75,7 +72,8 @@ externalGallery:
         <h3>Publication</h3>
         <p>
           A self-contained site under <code>{base}/&lt;slug&gt;/</code>: its own homepage, posts,
-          pages, tags, archive, search, RSS feed, and gallery. A publication is a config file
+          pages, search, and RSS feed. Tags remain on posts as searchable
+          metadata — there are no separate tag pages. A publication is a config file
           plus whatever Markdown you write for it.
         </p>
       </div>
@@ -119,7 +117,7 @@ externalGallery:
         inside the current publication. Links never silently jump to a different publication.
       </li>
       <li>
-        Tags, type checks, and reserved slugs (<code>docs</code>, <code>about</code>, <code>blog</code>,
+        Type checks and reserved slugs (<code>docs</code>, <code>about</code>, <code>blog</code>,
         <code>posts</code>, …) are validated when the registry loads. An invalid or duplicate slug fails
         the build with a clear error.
       </li>
@@ -142,15 +140,17 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     </ol>
     <p>
       Build and your publication is live at <code>{base}/my-pub/</code> with a homepage, post pages,
-      tags, archive, search, RSS, and (optionally) a gallery page. Delete the config file and the
+      search, and RSS. The header carries a search bar that
+      queries the publication's index as you type; <code>/search/</code> is the full search page and
+      the no-JS fallback. Delete the config file and the
       content folder, and it is gone.
     </p>
 
     <h2 id="writing">Writing posts</h2>
     <ul>
       <li>Posts live in <code>src/content/&lt;publication&gt;/posts/&lt;slug&gt;.md</code>. The filename becomes the URL slug, so <code>2026-12-launch.md</code> is served at <code>/&lt;slug&gt;/posts/2026-12-launch/</code>.</li>
-      <li>Frontmatter: <code>title</code>, <code>description</code> (≤ 200 chars), <code>publishDate</code>, <code>author</code> (defaults to <code>Staff</code>), <code>tags</code>, <code>draft</code>, optional <code>thumbnail</code>.</li>
-      <li><code>draft: true</code> keeps the post out of listings, feeds, tags, search, and the build entirely.</li>
+      <li>Frontmatter: <code>title</code>, <code>description</code> (≤ 200 chars), <code>publishDate</code>, <code>author</code> (defaults to <code>Staff</code>), <code>tags</code> (searchable metadata — there are no tag index pages), <code>draft</code>, optional <code>thumbnail</code>.</li>
+      <li><code>draft: true</code> keeps the post out of listings, feeds, search, and the build entirely.</li>
       <li>Put images in <code>src/content/&lt;publication&gt;/images/</code> and reference them relatively (<code>../images/photo.webp</code>). They are optimized at build time.</li>
       <li>The template at <code>src/content/the-trojan/posts/template.md</code> documents every option inline.</li>
     </ul>
@@ -170,7 +170,7 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
         <tr><td><code>footer.showAttribution</code></td><td>boolean?</td><td>Show "Powered by LPE Blog" (default <code>true</code>). The Trojan sets this to <code>false</code>.</td></tr>
         <tr><td><code>socials</code></td><td>array?</td><td><code>{'{ label, href }'}</code> links rendered in the footer.</td></tr>
         <tr><td><code>seo</code></td><td>object?</td><td><code>title</code>, <code>description</code>, <code>image</code> overrides.</td></tr>
-        <tr><td><code>features</code></td><td>object?</td><td><code>gallery</code>, <code>tags</code>, <code>archive</code>, <code>search</code>, <code>rss</code>. Each defaults to <code>true</code>. A disabled feature is not built and returns 404.</td></tr>
+        <tr><td><code>features</code></td><td>object?</td><td><code>search</code>, <code>rss</code>. Each defaults to <code>true</code>. A disabled feature is not built and returns 404. <code>search</code> renders the header search bar plus <code>/search/</code>.</td></tr>
         <tr><td><code>listed</code></td><td>boolean?</td><td>Show on the platform showcase (default <code>true</code>).</td></tr>
       </tbody>
     </table>
@@ -179,22 +179,21 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     <p>
       Markdown files in <code>src/content/&lt;publication&gt;/pages/</code> are served at
       <code>/&lt;publication&gt;/&lt;name&gt;/</code>. Frontmatter needs <code>title</code> and optionally
-      <code>description</code>. Reserved names (<code>posts</code>, <code>tags</code>, <code>archive</code>,
-      <code>gallery</code>, <code>search</code>, <code>subscribe</code>) are rejected at build time.
+      <code>description</code>. Reserved names (<code>posts</code>, <code>search</code>,
+      <code>subscribe</code>) are rejected at build time.
     </p>
 
     <h2 id="galleries">Photo galleries</h2>
     <p>Any post can carry a gallery. Images are stored locally in the repository; LPE Blog renders them as a responsive, lazy-loaded grid with a lightbox. Captions and alt text are preserved, and each image is optimized at build time.</p>
     <pre class="terminal"><code>{exampleGallery}</code></pre>
     <p>
-      Use <code>externalGallery</code> when full-resolution originals live elsewhere, for example a
-      school-gated Microsoft SharePoint gallery. LPE Blog links to it and displays your access notice.
+      Use <code>externalGallery</code> when full-resolution originals live elsewhere — for example a
+      Google Drive folder shared with the intended audience, or a school-gated Microsoft SharePoint
+      gallery. LPE Blog links to it and displays your access notice.
       <strong>authentication is handled by that service, never by LPE Blog</strong>, and no private
-      assets are embedded. Only publish preview images you are allowed to make public.
-    </p>
-    <p>
-      A publication-level gallery at <code>/&lt;publication&gt;/gallery/</code> aggregates every post
-      gallery automatically when the <code>gallery</code> feature is enabled.
+      assets are embedded. Only publish preview images you are allowed to make public. There is no
+      site-wide "all photos" page; galleries render inside the post that carries them, and
+      <code>externalGallery</code> is how you point readers at the full album.
     </p>
 
     <h2 id="feeds">Feeds, sitemap, and SEO</h2>

@@ -32,13 +32,7 @@ export interface PublicationTheme {
 }
 
 export interface PublicationFeatures {
-  /** Photo gallery support (post galleries + /gallery/ page). Default: true. */
-  gallery?: boolean;
-  /** Tag index and per-tag pages. Default: true. */
-  tags?: boolean;
-  /** Archive page listing all posts. Default: true. */
-  archive?: boolean;
-  /** Client-side site search. Default: true. */
+  /** Header search bar and /search/ page. Default: true. */
   search?: boolean;
   /** RSS feed at /<slug>/rss.xml. Default: true. */
   rss?: boolean;
@@ -82,8 +76,7 @@ export interface Publication {
   theme?: PublicationTheme;
   /**
    * Navigation links. Publication-relative hrefs (starting with `/`) are
-   * resolved against the publication root. Defaults to `[{ label: 'Home', href: '/' }]`
-   * plus Archive when the archive feature is enabled.
+   * resolved against the publication root. Defaults to a single Home link.
    */
   nav?: PublicationNavLink[];
   footer?: PublicationFooter;

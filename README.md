@@ -31,7 +31,7 @@ npm run preview   # serve the production build locally
 
 - **Publications are data.** Each publication is one TypeScript file in `src/publications/` (auto-discovered) plus Markdown content in `src/content/<slug>/`.
 - **One engine.** All publications share the same routes (`src/pages/[publication]/`), layouts, and components. Publication identity flows through explicit props, never through URL sniffing or globals.
-- **Isolation by default.** Posts belong to exactly one publication. Homepages, tags, archives, search, RSS, and galleries are scoped per publication. Identical post slugs may exist in different publications.
+- **Isolation by default.** Posts belong to exactly one publication. Homepages, search, and RSS are scoped per publication. Identical post slugs may exist in different publications.
 
 ```
 src/
@@ -68,11 +68,8 @@ src/
      description: 'What this publication is about.',
      organization: 'My Organization',
      theme: { accent: '#0b5fff', accentDark: '#6ea8ff' },
-     nav: [
-       { label: 'About', href: '/about/' },
-       { label: 'Archive', href: '/archive/' },
-     ],
-     features: { gallery: true, tags: true, archive: true, search: true, rss: true },
+     nav: [{ label: 'About', href: '/about/' }],
+     features: { search: true, rss: true },
    };
 
    export default myPub;
@@ -96,7 +93,7 @@ src/
    Write in Markdown.
    ```
 
-3. **Build.** The publication is live at `/lpe-blog/my-pub/` with a homepage, post pages, tags, archive, search, RSS, and an optional gallery page. No engine changes required.
+3. **Build.** The publication is live at `/lpe-blog/my-pub/` with a homepage, post pages, search, and RSS. No engine changes required. The header carries a search bar that queries the publication's index as you type; `/<pub>/search/` is the full search page and the no-JS fallback.
 
 Slugs must be lowercase letters, digits, and hyphens, and may not use reserved platform slugs (`docs`, `about`, `blog`, `404`, `posts`, …). The build fails with a clear error otherwise.
 
@@ -105,7 +102,7 @@ Slugs must be lowercase letters, digits, and hyphens, and may not use reserved p
 - Posts live in `src/content/<publication>/posts/<slug>.md`; the filename becomes the URL slug.
 - Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`, `gallery`, `externalGallery`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
 - Images live in `src/content/<publication>/images/` and are referenced relatively (`../images/photo.webp`); they're optimized at build time.
-- `draft: true` hides a post everywhere (listings, feeds, tags, search, output).
+- `draft: true` hides a post everywhere (listings, feeds, search, output).
 
 ## Galleries
 
@@ -122,9 +119,8 @@ externalGallery:
   accessNotice: "Access requires a school account"
 ```
 
-- `gallery` is for images committed to this repository — only publish what you're allowed to make public.
-- `externalGallery` links out to a full-resolution gallery hosted elsewhere (e.g. a school-gated Microsoft SharePoint gallery). LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service.
-- Each publication gets `/<pub>/gallery/` automatically, aggregating galleries from its own posts. Disable with `features: { gallery: false }`.
+- `gallery` is for images committed to this repository — only publish what you're allowed to make public. There is no separate "all photos" page; galleries render inside the post that carries them.
+- `externalGallery` links out to a full-resolution gallery hosted elsewhere — e.g. a Google Drive folder or a school-gated Microsoft SharePoint gallery. LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service. For a "full album" link, point `url` at a Drive folder shared with the intended audience.
 
 ## Configuration reference
 
@@ -141,7 +137,7 @@ externalGallery:
 | `footer.showAttribution` | boolean? | Show "Powered by LPE Blog" (default `true`) |
 | `socials` | `{ label, href }[]?` | Footer links |
 | `seo` | `{ title, description, image }?` | SEO overrides |
-| `features` | object? | `gallery`, `tags`, `archive`, `search`, `rss` — each defaults to `true` |
+| `features` | object? | `search`, `rss` — each defaults to `true`. `search` adds the header search bar and `/search/` page |
 | `listed` | boolean? | Show in the platform showcase (default `true`) |
 
 ## Forking / redeploying elsewhere

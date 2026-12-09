@@ -14,22 +14,13 @@ const theTrojan: Publication = {
     accent: '#108342',
     accentDark: '#3fd08c',
   },
-  nav: [
-    { label: 'About', href: '/about/' },
-    { label: 'Tags', href: '/tags/' },
-    { label: 'Archive', href: '/archive/' },
-    { label: 'Gallery', href: '/gallery/' },
-    { label: 'Search', href: '/search/' },
-  ],
+  nav: [{ label: 'About', href: '/about/' }],
   footer: {
     text: 'North Park Collegiate Students\' Council',
     showAttribution: false,
   },
   socials: [],
   features: {
-    gallery: true,
-    tags: true,
-    archive: true,
     search: true,
     rss: true,
   },

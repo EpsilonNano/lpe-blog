@@ -27,9 +27,6 @@ export const RESERVED_SLUGS = [
   'blog',
   '404',
   'posts',
-  'tags',
-  'archive',
-  'gallery',
   'search',
   'rss.xml',
   'subscribe',
@@ -141,15 +138,6 @@ export function publicationOfId(id: string): string {
  */
 export function entrySlug(id: string): string {
   return id.split('/').slice(2).join('/');
-}
-
-/** Slugify a tag for use in URLs. */
-export function tagSlug(tag: string): string {
-  return tag
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
 }
 
 /** Publication filtered by content entry id. */

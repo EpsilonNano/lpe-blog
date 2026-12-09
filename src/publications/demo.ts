@@ -13,13 +13,7 @@ const demo: Publication = {
     accent: '#0f766e',
     accentDark: '#5eead4',
   },
-  nav: [
-    { label: 'About', href: '/about/' },
-    { label: 'Tags', href: '/tags/' },
-    { label: 'Archive', href: '/archive/' },
-    { label: 'Gallery', href: '/gallery/' },
-    { label: 'Search', href: '/search/' },
-  ],
+  nav: [{ label: 'About', href: '/about/' }],
   footer: {
     text: 'LPE Demo — a sample publication',
     showAttribution: true,
@@ -28,9 +22,6 @@ const demo: Publication = {
     { label: 'GitHub', href: 'https://github.com/EpsilonNano/lpe-blog' },
   ],
   features: {
-    gallery: true,
-    tags: true,
-    archive: true,
     search: true,
     rss: true,
   },

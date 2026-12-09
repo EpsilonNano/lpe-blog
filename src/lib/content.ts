@@ -8,7 +8,6 @@ import {
   getPublication,
   publicationOfId,
   entrySlug,
-  tagSlug,
   type Publication,
 } from '../publications';
 
@@ -36,23 +35,3 @@ export async function getPublishedPosts(publicationSlug?: string): Promise<Post[
   );
 }
 
-/** Count of posts per tag for a publication: Map<tagSlug, { tag, count }>. */
-export function collectTags(posts: Post[]): Map<string, { tag: string; count: number }> {
-  const tags = new Map<string, { tag: string; count: number }>();
-  for (const post of posts) {
-    for (const tag of post.data.tags) {
-      const slug = tagSlug(tag);
-      if (!slug) continue;
-      const existing = tags.get(slug);
-      if (existing) existing.count += 1;
-      else tags.set(slug, { tag, count: 1 });
-    }
-  }
-  return tags;
-}
-
-/** Posts in one publication that carry a given (slugified) tag. */
-export function postsWithTag(posts: Post[], tag: string): Post[] {
-  const slug = tagSlug(tag);
-  return posts.filter((post) => post.data.tags.some((t) => tagSlug(t) === slug));
-}

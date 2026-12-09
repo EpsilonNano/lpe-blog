@@ -1,6 +1,7 @@
 ---
 import type { Publication } from '../publications';
-import { base, resolveNav, publicationBase } from '../publications';
+import { base, resolveNav, publicationBase, featureEnabled } from '../publications';
+import SearchBox from './SearchBox.astro';
 
 interface Props {
   publication?: Publication;
@@ -16,6 +17,7 @@ const nav = publication
     ];
 const name = publication?.name ?? 'LPE Blog';
 const logo = publication?.logo ? `${base}/${publication.logo}` : undefined;
+const showSearch = publication ? featureEnabled(publication, 'search') : false;
 ---
 
 <header class="site-header">
@@ -24,6 +26,7 @@ const logo = publication?.logo ? `${base}/${publication.logo}` : undefined;
       {logo && <img class="site-logo" src={logo} alt="" width="32" height="32" />}
       <span>{name}</span>
     </a>
+    {showSearch && publication && <SearchBox publication={publication} />}
     <nav aria-label="Primary">
       {
         nav.map((item) =>

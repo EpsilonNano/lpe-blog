@@ -17,7 +17,7 @@ gallery:
 externalGallery:
   url: "https://example.com/gallery"
   label: "View the full gallery"
-  accessNotice: "Example link — real publications may point this at an access-controlled gallery (for example, a school Microsoft account–gated SharePoint gallery)."
+  accessNotice: "Example link — real publications may point this at an access-controlled album (for example, a shared Google Drive folder or a SharePoint gallery)."
 ---
 
 Posts can carry a `gallery` frontmatter array of locally hosted images. LPE Blog renders them as a responsive, lazy-loaded grid with a lightbox. Captions and alt text are preserved, and each image is optimized at build time.

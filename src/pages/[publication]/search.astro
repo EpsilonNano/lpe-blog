@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 
 const { publication } = Astro.props;
 const indexUrl = `${base}/${publication.slug}/search-index.json`;
+const searchUrl = `${base}/${publication.slug}/search/`;
 ---
 
 <Base
@@ -22,7 +23,7 @@ const indexUrl = `${base}/${publication.slug}/search-index.json`;
   noindex={true}
 >
   <h1>Search</h1>
-  <form class="search-box" role="search" id="search-form">
+  <form class="search-box" role="search" id="search-form" method="get" action={searchUrl}>
     <input
       type="search"
       id="search-input"
@@ -93,22 +94,31 @@ const indexUrl = `${base}/${publication.slug}/search-index.json`;
         .join('');
     };
 
+    const run = async (raw: string) => {
+      const query = raw.trim().toLowerCase();
+      if (!query) return render([], '');
+      const all = await load();
+      const matches = all.filter((post) =>
+        [post.title, post.description, post.author, post.tags.join(' ')]
+          .join(' ')
+          .toLowerCase()
+          .includes(query)
+      );
+      render(matches.slice(0, 50), query);
+    };
+
     let timer: number | undefined;
     input.addEventListener('input', () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(async () => {
-        const query = input.value.trim().toLowerCase();
-        const all = await load();
-        if (!query) return render([], '');
-        const matches = all.filter((post) =>
-          [post.title, post.description, post.author, post.tags.join(' ')]
-            .join(' ')
-            .toLowerCase()
-            .includes(query)
-        );
-        render(matches.slice(0, 50), query);
-      }, 120);
+      timer = window.setTimeout(() => run(input.value), 120);
     });
+
+    // Prefill from ?q= (the header search bar navigates here on plain form submit).
+    const requested = new URLSearchParams(window.location.search).get('q')?.trim();
+    if (requested) {
+      input.value = requested;
+      run(requested);
+    }
 
     form.addEventListener('submit', (event) => event.preventDefault());
   }
