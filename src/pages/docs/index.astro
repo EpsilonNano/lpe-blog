@@ -185,8 +185,7 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     </ul>
 
     <h2 id="configuration">Configuration reference</h2>
-    <div class="table-scroll">
-    <table>
+    <div class="table-scroll"><table>
       <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>slug</code></td><td>string, required</td><td>URL slug. Lowercase letters, digits, hyphens. Must not be a reserved platform slug.</td></tr>
@@ -195,16 +194,15 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
         <tr><td><code>organization</code></td><td>string?</td><td>Publisher, used for copyright and structured data.</td></tr>
         <tr><td><code>logo</code> / <code>favicon</code></td><td>string?</td><td>Path relative to site base, e.g. <code>publications/my-pub/logo.svg</code> (files live in <code>public/</code>).</td></tr>
         <tr><td><code>theme.accent</code> / <code>theme.accentDark</code></td><td>string?</td><td>Accent color for light/dark mode. Defaults to the platform blue.</td></tr>
-        <tr><td><code>nav</code></td><td>array?</td><td><code>{'{ label, href }'}</code> items. Hrefs starting with <code>/</code> resolve inside the publication; absolute URLs are used as-is. Defaults to Home.</td></tr>
+        <tr><td><code>nav</code></td><td>array?</td><td><code>&#123; label, href &#125;</code> items. Hrefs starting with <code>/</code> resolve inside the publication; absolute URLs are used as-is. Defaults to Home.</td></tr>
         <tr><td><code>footer.text</code></td><td>string?</td><td>Copyright line.</td></tr>
         <tr><td><code>footer.showAttribution</code></td><td>boolean?</td><td>Show "Powered by LPE Blog" (default <code>true</code>). The Trojan sets this to <code>false</code>.</td></tr>
-        <tr><td><code>socials</code></td><td>array?</td><td><code>{'{ label, href }'}</code> links rendered in the footer.</td></tr>
+        <tr><td><code>socials</code></td><td>array?</td><td><code>&#123; label, href &#125;</code> links rendered in the footer.</td></tr>
         <tr><td><code>seo</code></td><td>object?</td><td><code>title</code>, <code>description</code>, <code>image</code> overrides.</td></tr>
         <tr><td><code>features</code></td><td>object?</td><td><code>search</code>, <code>rss</code>. Each defaults to <code>true</code>. A disabled feature is not built and returns 404. <code>search</code> renders the header search bar plus <code>/search/</code>.</td></tr>
         <tr><td><code>listed</code></td><td>boolean?</td><td>Show on the platform showcase (default <code>true</code>).</td></tr>
       </tbody>
-    </table>
-    </div>
+    </table></div>
 
     <h2 id="pages">Custom pages</h2>
     <p>

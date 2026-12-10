@@ -807,7 +807,7 @@ pre.terminal {
   padding-bottom: 0.35rem;
 }
 
-.docs-grid table {
+.docs table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
@@ -817,12 +817,16 @@ pre.terminal {
   overflow-x: auto;
 }
 
-.docs-grid th,
-.docs-grid td {
+.docs th,
+.docs td {
   text-align: left;
   border-bottom: 1px solid var(--border);
   padding: 0.4rem 0.5rem;
   vertical-align: top;
+}
+
+.docs thead th {
+  border-bottom: 2px solid var(--border);
 }
 
 code, kbd {
