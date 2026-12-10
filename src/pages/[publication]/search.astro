@@ -36,6 +36,10 @@ const searchUrl = `${base}/${publication.slug}/search/`;
     />
   </form>
   <p class="post-meta" id="search-status" role="status">Type to search posts.</p>
+  <noscript>
+    <p>Search results need JavaScript. You can browse posts from the
+      <a href={`${base}/${publication.slug}/`}>{publication.name} home page</a>.</p>
+  </noscript>
   <ul class="search-results" id="search-results" data-index-url={indexUrl}></ul>
 </Base>
 

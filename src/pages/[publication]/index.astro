@@ -32,7 +32,7 @@ const title = publication.seo?.title ?? publication.name;
 
   {
     featureEnabled(publication, 'rss') && (
-      <p class="post-meta" style="margin-top: 2rem">
+      <p class="post-meta pub-subscribe">
         <a href={`${base}/${publication.slug}/subscribe/`}>Subscribe by RSS</a>
       </p>
     )

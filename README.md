@@ -2,7 +2,9 @@
 
 A multi-publication static site generator built with [Astro](https://astro.build). One repository and one GitHub Pages deployment can host any number of independent publications, each with its own URLs, branding, navigation, and feeds.
 
-LPE Blog itself is a generic open-source project. **The Trojan** (the North Park Collegiate Students' Council site) is its first real-world publication and lives at `/lpe-blog/the-trojan/`. A demo publication lives at `/lpe-blog/demo/`.
+LPE Blog is for anyone who publishes in Markdown — school papers, clubs, newsletters — and wants several independent publications from one repository without learning templates: write Markdown, describe each publication in one small config file, and push.
+
+LPE Blog itself is a generic open-source project; its home page, documentation, and demo publication are for people considering the tool. **The Trojan** (the North Park Collegiate Students' Council publication) is its first real-world publication and lives at `/lpe-blog/the-trojan/`. The Trojan is a genuine student publication that happens to run on LPE Blog — it deliberately carries no LPE Blog branding (its config sets `footer.showAttribution: false`), so its readers go straight to `/the-trojan/` and never meet the platform pages.
 
 ## What's inside
 
@@ -93,7 +95,7 @@ src/
    Write in Markdown.
    ```
 
-3. **Build.** The publication is live at `/lpe-blog/my-pub/` with a homepage, post pages, search, and RSS. No engine changes required. The header carries a search bar that queries the publication's index as you type; `/<pub>/search/` is the full search page and the no-JS fallback.
+3. **Build.** The publication is live at `/lpe-blog/my-pub/` with a homepage, post pages, search, and RSS. No engine changes required. The header carries a search bar that queries the publication's index as you type; `/<pub>/search/` is the full search page (its results are rendered with JavaScript).
 
 Slugs must be lowercase letters, digits, and hyphens, and may not use reserved platform slugs (`docs`, `about`, `blog`, `404`, `posts`, …). The build fails with a clear error otherwise.
 
@@ -106,7 +108,7 @@ Slugs must be lowercase letters, digits, and hyphens, and may not use reserved p
 
 ## Galleries
 
-Any post can carry a gallery — responsive grid, lazy-loaded, build-time optimized images, keyboard-accessible lightbox:
+Any post can carry a gallery — responsive grid, lazy-loaded, build-time optimized images, and a lightbox closable with the Escape key:
 
 ```yaml
 gallery:

@@ -58,6 +58,35 @@ externalGallery:
       Every publication gets its own URLs, branding, navigation, and feeds, and all of them
       share the same templates and components.
     </p>
+    <p>
+      LPE Blog is for anyone who publishes in Markdown — school papers, clubs, newsletters —
+      and wants it to be easy: write Markdown, describe each publication in one small config
+      file, and push. <em>The Trojan</em>, this project's flagship publication, is a genuine
+      Students' Council publication that happens to run on LPE Blog. It deliberately carries
+      no LPE Blog branding (its config sets <code>footer.showAttribution: false</code>), so
+      its readers and LPE Blog's adopters take separate paths: readers go straight to
+      <a href={`${base}/the-trojan/`}>/the-trojan/</a>, while this site and the demo are
+      for people considering the tool itself.
+    </p>
+
+    <nav aria-label="Contents">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#concepts">Concepts</a></li>
+        <li><a href="#architecture">Repository layout</a></li>
+        <li><a href="#routing">How routing and context work</a></li>
+        <li><a href="#create">Create a publication</a></li>
+        <li><a href="#writing">Writing posts</a></li>
+        <li><a href="#configuration">Configuration reference</a></li>
+        <li><a href="#pages">Custom pages</a></li>
+        <li><a href="#galleries">Photo galleries</a></li>
+        <li><a href="#feeds">Feeds, sitemap, and SEO</a></li>
+        <li><a href="#legacy">Legacy URLs</a></li>
+        <li><a href="#development">Local development</a></li>
+        <li><a href="#deployment">Deployment</a></li>
+        <li><a href="#principles">Design principles</a></li>
+      </ul>
+    </nav>
 
     <h2 id="concepts">Concepts</h2>
     <div class="docs-grid">
@@ -124,7 +153,7 @@ externalGallery:
     </ol>
 
     <h2 id="create">Create a publication</h2>
-    <p>Two steps and you're done. No engine changes are needed:</p>
+    <p>Three steps, in a clone of this repository (<code>npm install</code> first). No engine changes are needed:</p>
     <ol>
       <li>
         <strong>Add a config</strong> at <code>src/publications/my-pub.ts</code>:
@@ -137,14 +166,14 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
         with frontmatter like:
         <pre class="terminal"><code>{examplePost}</code></pre>
       </li>
+      <li>
+        <strong>Build</strong> with <code>npm run build</code>. Your publication is live at
+        <code>{base}/my-pub/</code> with a homepage, post pages, search, and RSS. The header
+        carries a search bar that queries the publication's index as you type;
+        <code>/search/</code> is the full search page (its results are rendered with
+        JavaScript). Delete the config file and the content folder, and it is gone.
+      </li>
     </ol>
-    <p>
-      Build and your publication is live at <code>{base}/my-pub/</code> with a homepage, post pages,
-      search, and RSS. The header carries a search bar that
-      queries the publication's index as you type; <code>/search/</code> is the full search page and
-      the no-JS fallback. Delete the config file and the
-      content folder, and it is gone.
-    </p>
 
     <h2 id="writing">Writing posts</h2>
     <ul>
@@ -156,6 +185,7 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     </ul>
 
     <h2 id="configuration">Configuration reference</h2>
+    <div class="table-scroll">
     <table>
       <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
       <tbody>
@@ -174,6 +204,7 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
         <tr><td><code>listed</code></td><td>boolean?</td><td>Show on the platform showcase (default <code>true</code>).</td></tr>
       </tbody>
     </table>
+    </div>
 
     <h2 id="pages">Custom pages</h2>
     <p>
@@ -233,7 +264,8 @@ npm run preview   # serve the production build locally`}</code></pre>
       <li><strong>Configuration over code.</strong> Publications are data, not forks.</li>
       <li><strong>Static everything.</strong> No runtime services; git is the database.</li>
       <li><strong>Markdown-first.</strong> Writers never touch components.</li>
-      <li><strong>Accessibility.</strong> Semantic HTML, a keyboard-navigable lightbox, required alt text for gallery images, skip links.</li>
+      <li><strong>Accessibility.</strong> Semantic HTML, a lightbox closable with the Escape key, required alt text for gallery images, skip links.</li>
+      <li><strong>Independent publications.</strong> A publication can run completely unbranded — The Trojan sets <code>footer.showAttribution: false</code> and links nowhere near the platform — so readers of one publication never meet the others.</li>
       <li><strong>No lock-in.</strong> Each publication is plain Markdown plus one config file, so it can be moved to its own repository later.</li>
     </ul>
   </article>

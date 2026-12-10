@@ -18,6 +18,7 @@ const nav = publication
 const name = publication?.name ?? 'LPE Blog';
 const logo = publication?.logo ? `${base}/${publication.logo}` : undefined;
 const showSearch = publication ? featureEnabled(publication, 'search') : false;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
 ---
 
 <header class="site-header">
@@ -35,7 +36,12 @@ const showSearch = publication ? featureEnabled(publication, 'search') : false;
               {item.label}
             </a>
           ) : (
-            <a href={item.href}>{item.label}</a>
+            <a
+              href={item.href}
+              aria-current={item.href.replace(/\/$/, '') === currentPath ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
           )
         )
       }

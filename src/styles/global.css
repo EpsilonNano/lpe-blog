@@ -136,13 +136,6 @@ main.container {
   padding-block: 1rem;
 }
 
-.site-title {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
 .site-header nav a {
   color: var(--muted);
   text-decoration: none;
@@ -518,11 +511,11 @@ main.container {
   margin-block: 1.5rem;
 }
 
+/* Features read as a typographic list; the boxed-card treatment is reserved
+   for publications and posts so the three kinds of content stay distinct. */
 .feature {
-  border: 1px solid var(--border);
-  background: var(--card-bg);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
 }
 
 .feature h3 {
@@ -820,6 +813,10 @@ pre.terminal {
   font-size: 0.95rem;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
 .docs-grid th,
 .docs-grid td {
   text-align: left;
@@ -830,4 +827,25 @@ pre.terminal {
 
 code, kbd {
   font-size: 0.9em;
+}
+
+.site-footer .footer-inner p {
+  margin: 0;
+}
+
+.pub-subscribe {
+  margin-top: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .gallery-item:hover img {
+    transform: none;
+  }
 }

@@ -14,6 +14,8 @@ interface Props {
   publication?: Publication;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
+  /** Byline for article structured data. Falls back to the organization. */
+  author?: string;
   /** Absolute URL or base-relative path for the Open Graph image. */
   ogImage?: string;
   noindex?: boolean;
@@ -25,6 +27,7 @@ const {
   publication,
   ogType = 'website',
   publishedTime,
+  author,
   ogImage,
   noindex = false,
 } = Astro.props;
@@ -33,8 +36,9 @@ const fallbackDescription = publication?.seo?.description ?? publication?.descri
 const metaDescription = description ?? fallbackDescription ?? 'LPE Blog builds static blogs from Markdown and a config file. Host several independent publications on one GitHub Pages site.';
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
-const ogImageUrl = ogImage
-  ? new URL(ogImage, new URL(base + '/', Astro.site ?? Astro.url.origin)).href
+const ogImageRaw = ogImage ?? publication?.seo?.image;
+const ogImageUrl = ogImageRaw
+  ? new URL(ogImageRaw, new URL(base + '/', Astro.site ?? Astro.url.origin)).href
   : undefined;
 const favicon = publication?.favicon
   ? `${base}/${publication.favicon}`
@@ -77,7 +81,7 @@ const organization = publication?.organization ?? publication?.name;
     {ogType === 'article' && publishedTime && (
       <meta property="article:published_time" content={publishedTime.toISOString()} />
     )}
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
     <title>{title}</title>
     {ogType === 'article' && publication && (
       <script
@@ -88,7 +92,17 @@ const organization = publication?.organization ?? publication?.name;
           headline: title,
           description: metaDescription,
           datePublished: publishedTime?.toISOString(),
-          author: organization ? { '@type': 'Organization', name: organization } : undefined,
+          author: author
+            ? {
+                '@type':
+                  author === organization || /team|council|project|staff|blog/i.test(author)
+                    ? 'Organization'
+                    : 'Person',
+                name: author,
+              }
+            : organization
+              ? { '@type': 'Organization', name: organization }
+              : undefined,
           publisher: organization ? { '@type': 'Organization', name: organization } : undefined,
           mainEntityOfPage: canonicalUrl,
         })}

@@ -6,28 +6,20 @@ const publications = getPublications().filter((p) => p.listed !== false);
 
 const features = [
   {
-    title: 'Many blogs, one build',
-    body: 'One Astro project builds every publication in the repo and deploys them under one Pages site. Each publication gets its own URLs, branding, and content.',
+    title: 'Many publications, one build',
+    body: 'One Astro project builds every publication in the repo. Each gets its own URLs and branding, and posts, search, and RSS never leak between publications.',
   },
   {
     title: 'Configuration, not code',
     body: 'A publication is one TypeScript file and a folder of Markdown. Adding one never means editing the shared templates.',
   },
   {
-    title: 'Scoped per publication',
-    body: 'Posts, search, and RSS are scoped per publication. Nothing leaks between sites.',
-  },
-  {
     title: 'Plain Markdown posts',
-    body: 'Frontmatter for title, date, author, tags, and drafts. Images are optimized automatically at build time.',
+    body: 'Frontmatter for title, date, author, tags, and drafts. Optional photo galleries, with images optimized automatically at build time.',
   },
   {
-    title: 'Static output',
-    body: 'The output is plain HTML, CSS, and a small script for the lightbox. No database, no server, no client framework.',
-  },
-  {
-    title: 'GitHub Pages deploys',
-    body: 'A GitHub Actions workflow builds and deploys the site on every push to main.',
+    title: 'Static output, deployed on push',
+    body: 'Plain HTML and CSS, with a small script for search and the lightbox. No database or server — a GitHub Actions workflow deploys to GitHub Pages on every push to main.',
   },
 ];
 ---
@@ -37,11 +29,12 @@ const features = [
   description="LPE Blog runs several independent blogs from one repository and one GitHub Pages deployment. Write Markdown, configure each publication in one file, push to deploy."
 >
   <section class="hero">
-    <p class="eyebrow">Open source · Built with Astro</p>
-    <h1>LPE Blog</h1>
+    <p class="eyebrow">For school papers, clubs, and newsletters · Open source</p>
+    <h1>Several publications. One simple repo.</h1>
     <p class="lede">
-      Run several independent blogs from one GitHub Pages deployment.
-      Write Markdown, write one small config file per publication, and push.
+      Write posts in Markdown, describe each publication in one small config
+      file, and push to publish. Every publication gets its own pages, search,
+      and RSS feed.
     </p>
     <div class="button-row">
       <a class="button primary" href={`${base}/docs/`}>Get started</a>
@@ -51,7 +44,7 @@ const features = [
     </div>
   </section>
 
-  <h2 class="section-heading">Why LPE Blog</h2>
+  <h2 class="section-heading">What you get</h2>
   <div class="feature-grid">
     {
       features.map((feature) => (
@@ -63,8 +56,14 @@ const features = [
     }
   </div>
 
+  <p class="post-meta">
+    See it working in the demo publication:
+    {' '}<a href={`${base}/demo/posts/2026-10-gallery-showcase/`}>the gallery post</a>
+    {' '}and <a href={`${base}/demo/posts/2026-11-tags-and-metadata/`}>how post metadata drives search and RSS</a>.
+  </p>
+
   <h2 class="section-heading">Publications</h2>
-  <p>Both of these are built from the same code. They differ only in their config files and content.</p>
+  <p>Every publication below is built from the same code. They differ only in their config files and content.</p>
   <div class="publication-grid">
     {
       publications.map((pub) => (
@@ -78,8 +77,9 @@ const features = [
   </div>
 
   <h2 class="section-heading">Quick start</h2>
-  <p>Adding a publication takes three steps:</p>
+  <p>In a clone of this repository (<code>npm install</code> first), adding a publication takes three steps:</p>
   <pre class="terminal"><code>{`# 1. Add a publication config
+#    (copy demo.ts as a starting point)
 $EDITOR src/publications/my-publication.ts
 
 # 2. Add its content

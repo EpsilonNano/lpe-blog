@@ -6,6 +6,7 @@ import ExternalGallery from '../components/ExternalGallery.astro';
 import type { Publication } from '../publications';
 import { publicationBase } from '../publications';
 import { getPublishedPosts, postSlug, type Post } from '../lib/content';
+import { formatDate } from '../lib/format';
 
 interface Props {
   post: Post;
@@ -15,12 +16,7 @@ interface Props {
 const { post, publication } = Astro.props;
 const pubBase = publicationBase(publication);
 
-const date = post.data.publishDate.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const date = formatDate(post.data.publishDate);
 
 const related = (
   post.data.tags.length > 0
@@ -41,6 +37,7 @@ const ogImage = post.data.thumbnail?.src;
   publication={publication}
   ogType="article"
   publishedTime={post.data.publishDate}
+  author={post.data.author}
   ogImage={ogImage}
 >
   <div class="article-wrap">
