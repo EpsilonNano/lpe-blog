@@ -81,7 +81,6 @@ externalGallery:
         <li><a href="#pages">Custom pages</a></li>
         <li><a href="#galleries">Photo galleries</a></li>
         <li><a href="#feeds">Feeds, sitemap, and SEO</a></li>
-        <li><a href="#legacy">Legacy URLs</a></li>
         <li><a href="#development">Local development</a></li>
         <li><a href="#deployment">Deployment</a></li>
         <li><a href="#principles">Design principles</a></li>
@@ -124,9 +123,7 @@ externalGallery:
 ├── pages/
 │   ├── index.astro        # Platform landing page
 │   ├── docs/              # This documentation
-│   ├── [publication]/     # Everything publication-scoped is generated here
-│   ├── blog/[slug].astro  # Legacy redirects (see "Legacy URLs")
-│   └── about/             # Legacy redirect
+│   └── [publication]/     # Everything publication-scoped is generated here
 ├── components/            # Shared components (Header, Footer, PostCard, Gallery, …)
 ├── layouts/               # Base + Article layouts
 └── styles/global.css      # One stylesheet, themed per publication via CSS variables`}</code></pre>
@@ -228,18 +225,8 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     <h2 id="feeds">Feeds, sitemap, and SEO</h2>
     <ul>
       <li>Each publication serves RSS at <code>/&lt;publication&gt;/rss.xml</code> (toggle with <code>features.rss</code>). A plain-language subscribe page lives at <code>/&lt;publication&gt;/subscribe/</code>; the footer links there.</li>
-      <li>The sitemap is generated automatically and excludes redirect pages and the 404.</li>
+      <li>The sitemap is generated automatically and excludes search pages and the 404.</li>
       <li>Every page sets canonical URLs, Open Graph/Twitter metadata, and article <code>og:type</code> with <code>article:published_time</code> where applicable.</li>
-    </ul>
-
-    <h2 id="legacy">Legacy URLs</h2>
-    <p>
-      Pages from before the multi-publication refactor are kept working via static redirect pages
-      (GitHub Pages has no server redirects):
-    </p>
-    <ul>
-      <li><code>/about/</code> → <code>{base}/the-trojan/about/</code></li>
-      <li><code>/blog/&lt;slug&gt;/</code> → <code>{base}/the-trojan/posts/&lt;slug&gt;/</code></li>
     </ul>
 
     <h2 id="development">Local development</h2>

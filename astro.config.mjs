@@ -12,12 +12,10 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap({
-      // Exclude legacy redirect pages and the 404 from the sitemap.
+      // Exclude the 404 and search pages from the sitemap.
       filter: (page) => {
         const path = new URL(page).pathname;
         if (path.endsWith('/404/') || path.endsWith('/404.html')) return false;
-        if (path === `${base}/about/`) return false;
-        if (path.startsWith(`${base}/blog/`)) return false;
         if (path.endsWith('/search/')) return false;
         return true;
       },

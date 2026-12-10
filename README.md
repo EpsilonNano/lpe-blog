@@ -150,5 +150,5 @@ externalGallery:
 
 ## Documentation
 
-Full documentation (routing, theming, feeds, legacy redirects, deployment) lives at [`/lpe-blog/docs/`](https://epsilonnano.github.io/lpe-blog/docs/) and in [`src/pages/docs/index.astro`](src/pages/docs/index.astro).
+Full documentation (routing, theming, feeds, deployment) lives at [`/lpe-blog/docs/`](https://epsilonnano.github.io/lpe-blog/docs/) and in [`src/pages/docs/index.astro`](src/pages/docs/index.astro).
 
