@@ -172,13 +172,25 @@ main.container {
   background: var(--card-hover-bg);
 }
 
-.post-thumbnail {
-  display: block;
-  width: calc(100% + 2.5rem);
+/* With a thumbnail, the image sits embedded at the right of the card and the
+   text wraps around it, instead of a full-width banner above the text.
+   Cards without a thumbnail are unaffected. (.post-card's overflow: hidden
+   makes it enclose the float.) */
+.post-card.has-thumbnail .post-thumbnail {
+  float: right;
+  width: min(11rem, 38%);
   height: auto;
-  margin: -1.25rem -1.25rem 1rem;
-  aspect-ratio: 16 / 9;
+  margin: 0 0 0.75rem 1.25rem;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 30rem) {
+  .post-card.has-thumbnail .post-thumbnail {
+    width: 7.5rem;
+    margin-left: 1rem;
+  }
 }
 
 .post-card h2 {
@@ -337,7 +349,8 @@ main.container {
   width: 100%;
   font: inherit;
   font-size: 0.95rem;
-  padding: 0.45rem 0.75rem;
+  /* Extra left inset so the text clears the pill's curved edge. */
+  padding: 0.45rem 0.75rem 0.45rem 1.4rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card-bg);
@@ -511,11 +524,11 @@ main.container {
   margin-block: 1.5rem;
 }
 
-/* Features read as a typographic list; the boxed-card treatment is reserved
-   for publications and posts so the three kinds of content stay distinct. */
 .feature {
-  border-top: 1px solid var(--border);
-  padding-top: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
 }
 
 .feature h3 {

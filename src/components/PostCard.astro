@@ -16,15 +16,15 @@ const href = `${base}/${publication.slug}/posts/${slug}/`;
 const date = formatDate(post.data.publishDate);
 ---
 
-<article class="post-card">
+<article class:list={['post-card', { 'has-thumbnail': !!post.data.thumbnail }]}>
   {
     post.data.thumbnail && (
       <Image
         src={post.data.thumbnail}
         alt=""
         class="post-thumbnail"
-        widths={[400, 800, 1200]}
-        sizes="(max-width: 64rem) 100vw, 64rem"
+        widths={[400, 800]}
+        sizes="(max-width: 30rem) 7.5rem, 11rem"
       />
     )
   }

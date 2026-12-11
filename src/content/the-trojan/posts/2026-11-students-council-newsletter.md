@@ -1,6 +1,6 @@
 ---
 title: "Students' Council October 2026 Newsletter"
-description: "Senior Sunrise, Grade 9 Night, Homecoming, Spirit Week, and more — a recap of the first two months of the school year from Students' Council."
+description: "Senior Sunrise, Grade 9 Night, Homecoming, Spirit Week, and more: a recap of the first two months of the school year from Students' Council."
 publishDate: 2026-11-01
 author: "Students' Council"
 tags: ["announcement"]
@@ -31,7 +31,7 @@ We also had a super fun and exciting Spirit Week! From Twin Day to the Pink-out,
 
 ## Soak a Senior
 
-Wednesday, October 21st marked a very splashing (and wet) day for Liam McDermott, Ethan Lu, Soleil Brooks, Ravreet Sharia, and Luke Mitchell as they got drenched! Participants donated money to breast cancer research in order to raise awareness and funds for the cause — and as a way to thank them, they got to splash our seniors with (perhaps too much?) water!
+Wednesday, October 21st marked a very splashing (and wet) day for Liam McDermott, Ethan Lu, Soleil Brooks, Ravreet Sharia, and Luke Mitchell as they got drenched! Participants donated money to breast cancer research in order to raise awareness and funds for the cause, and as a way to thank them, they got to splash our seniors with (perhaps too much?) water!
 
 ## Halloween
 

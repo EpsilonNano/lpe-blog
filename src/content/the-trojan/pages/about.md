@@ -1,6 +1,6 @@
 ---
 title: About
-description: "The Trojan is the North Park Collegiate Students' Council publication — stories and news from around the school."
+description: "The Trojan is the North Park Collegiate Students' Council publication: stories and news from around the school."
 ---
 
 # The Trojan
