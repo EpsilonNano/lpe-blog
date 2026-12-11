@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import Base from './Base.astro';
 import TagList from '../components/TagList.astro';
-import Gallery from '../components/Gallery.astro';
 import ExternalGallery from '../components/ExternalGallery.astro';
 import type { Publication } from '../publications';
 import { publicationBase } from '../publications';
@@ -65,15 +64,6 @@ const ogImage = post.data.thumbnail?.src;
       </header>
 
       <slot />
-
-      {
-        post.data.gallery && post.data.gallery.length > 0 && (
-          <section aria-label="Photo gallery">
-            <h2>Gallery</h2>
-            <Gallery images={post.data.gallery} />
-          </section>
-        )
-      }
 
       {
         post.data.externalGallery && (

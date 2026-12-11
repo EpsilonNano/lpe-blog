@@ -15,11 +15,11 @@ const features = [
   },
   {
     title: 'Plain Markdown posts',
-    body: 'Frontmatter for title, date, author, tags, and drafts. Optional photo galleries, with images optimized automatically at build time.',
+    body: 'Frontmatter for title, date, author, tags, and drafts. Images embedded in posts are optimized automatically at build time.',
   },
   {
     title: 'Static output, deployed on push',
-    body: 'Plain HTML and CSS, with a small script for search and the lightbox. No database or server — a GitHub Actions workflow deploys to GitHub Pages on every push to main.',
+    body: 'Plain HTML and CSS, with a small script for search. No database or server — a GitHub Actions workflow deploys to GitHub Pages on every push to main.',
   },
 ];
 ---
@@ -58,7 +58,7 @@ const features = [
 
   <p class="post-meta">
     See it working in the demo publication:
-    {' '}<a href={`${base}/demo/posts/2026-10-gallery-showcase/`}>the gallery post</a>
+    {' '}<a href={`${base}/demo/posts/2026-10-gallery-showcase/`}>the photos post</a>
     {' '}and <a href={`${base}/demo/posts/2026-11-tags-and-metadata/`}>how post metadata drives search and RSS</a>.
   </p>
 

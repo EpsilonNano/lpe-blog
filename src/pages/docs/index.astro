@@ -30,25 +30,16 @@ tags: ["news"]
 
 Write in Markdown here.`;
 
-const exampleGallery = `---
-title: "Dance show recap"
-# ...
-gallery:
-  - src: ../images/stage.webp
-    alt: "Wide shot of the lit stage"
-    caption: "Opening number"
-  - src: ../images/crowd.webp
-    alt: "Audience applauds during the finale"
+const exampleExternalGallery = `# in a post's frontmatter:
 externalGallery:
   url: "https://example.com/gallery"
   label: "View the full gallery"
-  accessNotice: "Access requires a school account"
----`;
+  accessNotice: "Access requires a school account"`;
 ---
 
 <Base
   title="Documentation — LPE Blog"
-  description="How LPE Blog works: architecture, publication configuration, content authoring, galleries, deployment, and how to create your own publication."
+  description="How LPE Blog works: architecture, publication configuration, content authoring, images in posts, deployment, and how to create your own publication."
 >
   <article class="prose docs">
     <h1>LPE Blog documentation</h1>
@@ -79,7 +70,7 @@ externalGallery:
         <li><a href="#writing">Writing posts</a></li>
         <li><a href="#configuration">Configuration reference</a></li>
         <li><a href="#pages">Custom pages</a></li>
-        <li><a href="#galleries">Photo galleries</a></li>
+        <li><a href="#images">Images in posts</a></li>
         <li><a href="#feeds">Feeds, sitemap, and SEO</a></li>
         <li><a href="#development">Local development</a></li>
         <li><a href="#deployment">Deployment</a></li>
@@ -124,7 +115,7 @@ externalGallery:
 │   ├── index.astro        # Platform landing page
 │   ├── docs/              # This documentation
 │   └── [publication]/     # Everything publication-scoped is generated here
-├── components/            # Shared components (Header, Footer, PostCard, Gallery, …)
+├── components/            # Shared components (Header, Footer, PostCard, …)
 ├── layouts/               # Base + Article layouts
 └── styles/global.css      # One stylesheet, themed per publication via CSS variables`}</code></pre>
 
@@ -209,18 +200,30 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
       <code>subscribe</code>) are rejected at build time.
     </p>
 
-    <h2 id="galleries">Photo galleries</h2>
-    <p>Any post can carry a gallery. Images are stored locally in the repository; LPE Blog renders them as a responsive, lazy-loaded grid with a lightbox. Captions and alt text are preserved, and each image is optimized at build time.</p>
-    <pre class="terminal"><code>{exampleGallery}</code></pre>
+    <h2 id="images">Images in posts</h2>
     <p>
-      Use <code>externalGallery</code> when full-resolution originals live elsewhere — for example a
-      Google Drive folder shared with the intended audience, or a school-gated Microsoft SharePoint
-      gallery. LPE Blog links to it and displays your access notice.
-      <strong>authentication is handled by that service, never by LPE Blog</strong>, and no private
-      assets are embedded. Only publish preview images you are allowed to make public. There is no
-      site-wide "all photos" page; galleries render inside the post that carries them, and
-      <code>externalGallery</code> is how you point readers at the full album.
+      Images are ordinary Markdown, embedded wherever they belong in the story. Put files in
+      <code>src/content/&lt;publication&gt;/images/</code> and reference them with a relative path:
     </p>
+    <pre class="terminal"><code>{`![Wide shot of the lit stage](../images/stage.webp)
+
+*Opening number*`}</code></pre>
+    <p>
+      The text in <code>![...]</code> is the alt text — write it for every image, describing what
+      someone who cannot see the image needs to know. A caption is just an italic line in the
+      paragraph right after the image. Images are optimized at build time, and because they're
+      ordinary relative references they also render correctly when browsing the repository on
+      GitHub. Only commit images you're allowed to make public.
+    </p>
+    <p>
+      When full-resolution originals live elsewhere — for example a Google Drive folder shared
+      with the intended audience, or a school-gated Microsoft SharePoint gallery — link out to
+      them with <code>externalGallery</code> instead of committing large files. LPE Blog links to
+      it at the end of the post and displays your access notice.
+      <strong>Authentication is handled by that service, never by LPE Blog</strong>, and no private
+      assets are embedded:
+    </p>
+    <pre class="terminal"><code>{exampleExternalGallery}</code></pre>
 
     <h2 id="feeds">Feeds, sitemap, and SEO</h2>
     <ul>
@@ -249,7 +252,7 @@ npm run preview   # serve the production build locally`}</code></pre>
       <li><strong>Configuration over code.</strong> Publications are data, not forks.</li>
       <li><strong>Static everything.</strong> No runtime services; git is the database.</li>
       <li><strong>Markdown-first.</strong> Writers never touch components.</li>
-      <li><strong>Accessibility.</strong> Semantic HTML, a lightbox closable with the Escape key, required alt text for gallery images, skip links.</li>
+      <li><strong>Accessibility.</strong> Semantic HTML and skip links; writers are responsible for alt text on images they embed.</li>
       <li><strong>Independent publications.</strong> A publication can run completely unbranded — The Trojan sets <code>footer.showAttribution: false</code> and links nowhere near the platform — so readers of one publication never meet the others.</li>
       <li><strong>No lock-in.</strong> Each publication is plain Markdown plus one config file, so it can be moved to its own repository later.</li>
     </ul>

@@ -4,7 +4,7 @@ const demo: Publication = {
   slug: 'demo',
   name: 'LPE Demo',
   description:
-    'The demo publication: example posts, a photo gallery, and the usual site features.',
+    'The demo publication: example posts, photos embedded in posts, and the usual site features.',
   organization: 'LPE Blog project',
   logo: 'publications/demo/logo.svg',
   favicon: 'publications/demo/favicon.svg',

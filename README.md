@@ -52,7 +52,7 @@ src/
 │   ├── index.astro       # Platform landing page
 │   ├── docs/             # Documentation
 │   └── [publication]/    # All publication-scoped routes
-├── components/           # Shared components (Header, Footer, PostCard, Gallery, …)
+├── components/           # Shared components (Header, Footer, PostCard, …)
 ├── layouts/              # Base + article layouts
 └── styles/global.css     # One stylesheet, themed per publication via CSS variables
 ```
@@ -102,27 +102,33 @@ Slugs must be lowercase letters, digits, and hyphens, and may not use reserved p
 ## Writing posts
 
 - Posts live in `src/content/<publication>/posts/<slug>.md`; the filename becomes the URL slug.
-- Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`, `gallery`, `externalGallery`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
+- Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`, `externalGallery`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
 - Images live in `src/content/<publication>/images/` and are referenced relatively (`../images/photo.webp`); they're optimized at build time.
 - `draft: true` hides a post everywhere (listings, feeds, search, output).
 
-## Galleries
+## Images in posts
 
-Any post can carry a gallery — responsive grid, lazy-loaded, build-time optimized images, and a lightbox closable with the Escape key:
+Images are ordinary Markdown, embedded wherever they belong in the story. Put files in `src/content/<publication>/images/` and reference them with a relative path:
+
+```markdown
+![Wide shot of the lit stage](../images/stage.webp)
+
+*Opening number*
+```
+
+- The `![...]` text is the alt text — write it for every image. A caption is just an italic line in the paragraph right after the image.
+- Images are optimized at build time, and because they're ordinary relative references they also render correctly when browsing the repository on GitHub. Only commit images you're allowed to make public.
+
+For full-resolution originals that live elsewhere, link out with `externalGallery` instead of committing large files:
 
 ```yaml
-gallery:
-  - src: ../images/stage.webp
-    alt: "Wide shot of the lit stage"
-    caption: "Opening number"
 externalGallery:
   url: "https://example.com/gallery"
   label: "View the full gallery"
   accessNotice: "Access requires a school account"
 ```
 
-- `gallery` is for images committed to this repository — only publish what you're allowed to make public. There is no separate "all photos" page; galleries render inside the post that carries them.
-- `externalGallery` links out to a full-resolution gallery hosted elsewhere — e.g. a Google Drive folder or a school-gated Microsoft SharePoint gallery. LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service. For a "full album" link, point `url` at a Drive folder shared with the intended audience.
+`externalGallery` links out to a full-resolution gallery hosted elsewhere — e.g. a Google Drive folder or a school-gated Microsoft SharePoint gallery — and renders at the end of the post. LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service. For a "full album" link, point `url` at a Drive folder shared with the intended audience.
 
 ## Configuration reference
 

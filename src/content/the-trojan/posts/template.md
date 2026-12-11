@@ -8,11 +8,8 @@ draft: true
 # Optional: thumbnail image shown on the home page card and at the top of the article.
 # Put the image in src/content/the-trojan/images/ and reference it here.
 # thumbnail: ../images/example-thumb.jpg
-# Optional: preview gallery (see /lpe-blog/docs/ for details).
-# gallery:
-#   - src: ../images/photo-1.webp
-#     alt: "Describe the photo"
-#     caption: "Optional caption"
+# Optional: link to a full-resolution gallery hosted elsewhere,
+# shown at the end of the article (see /lpe-blog/docs/ for details).
 # externalGallery:
 #   url: "https://example.com/gallery"
 #   label: "View the full gallery"
