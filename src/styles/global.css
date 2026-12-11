@@ -233,6 +233,18 @@ main.container {
   margin-inline: auto;
 }
 
+/* Post thumbnail shown at the top of the article itself, below the back
+   link and above the title. Only rendered when the post has a thumbnail. */
+.article-thumbnail {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
 .prose {
   max-width: 100%;
 }

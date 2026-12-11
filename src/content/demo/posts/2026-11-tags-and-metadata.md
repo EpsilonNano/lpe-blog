@@ -27,6 +27,6 @@ thumbnail: ../images/demo-cover.webp        # optional card image
 - **Tags.** Tags are metadata, not pages — there is no tag index. They are searchable: typing a tag into the header search bar finds every post carrying it.
 - **Feeds.** The [RSS feed](/lpe-blog/demo/subscribe/) is built from this same metadata.
 - **Search.** The header search bar (and the [search page](/lpe-blog/demo/search/)) indexes title, description, author, and tags — not post body text.
-- **Cards.** The thumbnail above shows up on post listings.
+- **Cards and articles.** The thumbnail shows up on post listings and at the top of the article itself, above the title.
 
 None of this metadata mixes with the other publications in the same repository. Each publication has its own posts, tags, feed, and search index.

@@ -5,7 +5,7 @@ publishDate: 2026-01-01
 author: "Your Name"
 tags: ["news"]
 draft: true
-# Optional: thumbnail image shown on the home page card.
+# Optional: thumbnail image shown on the home page card and at the top of the article.
 # Put the image in src/content/the-trojan/images/ and reference it here.
 # thumbnail: ../images/example-thumb.jpg
 # Optional: preview gallery (see /lpe-blog/docs/ for details).
