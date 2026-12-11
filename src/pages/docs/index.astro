@@ -30,11 +30,6 @@ tags: ["news"]
 
 Write in Markdown here.`;
 
-const exampleExternalGallery = `# in a post's frontmatter:
-externalGallery:
-  url: "https://example.com/gallery"
-  label: "View the full gallery"
-  accessNotice: "Access requires a school account"`;
 ---
 
 <Base
@@ -217,13 +212,13 @@ $EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
     </p>
     <p>
       When full-resolution originals live elsewhere — for example a Google Drive folder shared
-      with the intended audience, or a school-gated Microsoft SharePoint gallery — link out to
-      them with <code>externalGallery</code> instead of committing large files. LPE Blog links to
-      it at the end of the post and displays your access notice.
-      <strong>Authentication is handled by that service, never by LPE Blog</strong>, and no private
-      assets are embedded:
+      with the intended audience, or a school-gated Microsoft SharePoint gallery — don't commit
+      large files. Link out in the Markdown body instead, wherever it fits in the story (near the
+      top often works best), and say so nearby if access is restricted, like
+      “access requires a school account.” <strong>Authentication is handled by that service, never
+      by LPE Blog</strong>, and no private assets are embedded:
     </p>
-    <pre class="terminal"><code>{exampleExternalGallery}</code></pre>
+    <pre class="terminal"><code>{`[View the full gallery](https://example.com/gallery) — access requires a school account.`}</code></pre>
 
     <h2 id="feeds">Feeds, sitemap, and SEO</h2>
     <ul>

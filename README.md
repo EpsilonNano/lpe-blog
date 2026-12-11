@@ -102,7 +102,7 @@ Slugs must be lowercase letters, digits, and hyphens, and may not use reserved p
 ## Writing posts
 
 - Posts live in `src/content/<publication>/posts/<slug>.md`; the filename becomes the URL slug.
-- Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`, `externalGallery`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
+- Frontmatter: `title`, `description` (≤ 200 chars), `publishDate`, `author` (default `Staff`), `tags`, `draft`, optional `thumbnail`. See `src/content/the-trojan/posts/template.md` for a fully commented example.
 - Images live in `src/content/<publication>/images/` and are referenced relatively (`../images/photo.webp`); they're optimized at build time.
 - `draft: true` hides a post everywhere (listings, feeds, search, output).
 
@@ -119,16 +119,13 @@ Images are ordinary Markdown, embedded wherever they belong in the story. Put fi
 - The `![...]` text is the alt text — write it for every image. A caption is just an italic line in the paragraph right after the image.
 - Images are optimized at build time, and because they're ordinary relative references they also render correctly when browsing the repository on GitHub. Only commit images you're allowed to make public.
 
-For full-resolution originals that live elsewhere, link out with `externalGallery` instead of committing large files:
+For full-resolution originals that live elsewhere, link out in the Markdown body instead of committing large files, wherever it fits in the story (near the top often works best), and say so nearby if access is restricted:
 
-```yaml
-externalGallery:
-  url: "https://example.com/gallery"
-  label: "View the full gallery"
-  accessNotice: "Access requires a school account"
+```markdown
+[View the full gallery](https://example.com/gallery) — access requires a school account.
 ```
 
-`externalGallery` links out to a full-resolution gallery hosted elsewhere — e.g. a Google Drive folder or a school-gated Microsoft SharePoint gallery — and renders at the end of the post. LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service. For a "full album" link, point `url` at a Drive folder shared with the intended audience.
+For a "full album" link, point it at a Drive folder shared with the intended audience or a school-gated Microsoft SharePoint gallery. LPE Blog never proxies or embeds private assets; authentication is handled entirely by the external service.
 
 ## Configuration reference
 

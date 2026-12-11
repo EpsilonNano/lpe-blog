@@ -8,12 +8,6 @@ draft: true
 # Optional: thumbnail image shown on the home page card and at the top of the article.
 # Put the image in src/content/the-trojan/images/ and reference it here.
 # thumbnail: ../images/example-thumb.jpg
-# Optional: link to a full-resolution gallery hosted elsewhere,
-# shown at the end of the article (see /lpe-blog/docs/ for details).
-# externalGallery:
-#   url: "https://example.com/gallery"
-#   label: "View the full gallery"
-#   accessNotice: "Access requires a school account"
 ---
 
 Write your story here using Markdown.
@@ -33,6 +27,12 @@ To add an image in the body:
 2. Reference it with a relative path, like:
 
 ![Short description](../images/your-image.jpg)
+
+To link to a full-resolution gallery hosted elsewhere (e.g. a Google Drive
+folder or a school-gated SharePoint gallery), just add a normal Markdown
+link in the body, wherever it fits, and note any access requirements:
+
+[View the full gallery](https://example.com/gallery) — access requires a school account.
 
 Set draft: false when the story is ready to publish.
 -->

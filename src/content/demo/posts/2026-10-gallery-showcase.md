@@ -4,10 +4,6 @@ description: "Embedding images in LPE Blog posts: place them anywhere in the Mar
 publishDate: 2026-10-18
 author: "LPE Blog Team"
 tags: ["demo", "photos"]
-externalGallery:
-  url: "https://example.com/gallery"
-  label: "View the full gallery"
-  accessNotice: "Example link — real publications may point this at an access-controlled album (for example, a shared Google Drive folder or a SharePoint gallery)."
 ---
 
 Images go in the post itself, like in any Markdown file. Put them in `src/content/<publication>/images/` and embed them with a relative path wherever they belong in the story:
@@ -28,4 +24,4 @@ There is no separate gallery page and nothing to configure: the Markdown is the 
 
 *City lights — generated placeholder artwork*
 
-If a publication keeps full-resolution originals elsewhere, link out to them with the `externalGallery` frontmatter field instead of committing large files. Authentication then happens wherever those assets live — LPE Blog never proxies or embeds private content. The link to the full gallery appears at the end of this post.
+If a publication keeps full-resolution originals elsewhere, link out to them with an ordinary Markdown link, placed wherever it makes sense in the story, instead of committing large files. For example: [View the full gallery](https://example.com/gallery). (That's an example link — real publications may point it at an access-controlled album, such as a shared Google Drive folder or a SharePoint gallery, and should say so nearby, like "access requires a school account.") Authentication then happens wherever those assets live: LPE Blog never proxies or embeds private content.

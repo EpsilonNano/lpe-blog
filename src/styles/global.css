@@ -656,22 +656,6 @@ pre.terminal {
   border-color: var(--accent);
 }
 
-/* ---------- External gallery link ---------- */
-
-.external-gallery {
-  border: 1px dashed var(--border);
-  border-radius: 0.75rem;
-  padding: 1rem 1.25rem;
-  margin: 1.5rem 0;
-  background: var(--card-bg);
-}
-
-.external-gallery .notice {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin: 0.35rem 0 0;
-}
-
 /* ---------- Search ---------- */
 
 .search-box {

@@ -16,13 +16,6 @@ const posts = defineCollection({
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       thumbnail: image().optional(),
-      externalGallery: z
-        .object({
-          url: z.string().url(),
-          label: z.string().default('View full gallery'),
-          accessNotice: z.string().optional(),
-        })
-        .optional(),
     }),
 });
 
