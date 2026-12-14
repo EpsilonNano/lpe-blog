@@ -2,6 +2,7 @@
 title: "School Photos"
 description: "Find photos from North Park events in our shared Google Drive."
 publishDate: 2026-09-01
+thumbnail: ../images/photos-post-cover.jpg
 author: "Students' Council"
 tags: ["announcement"]
 draft: false

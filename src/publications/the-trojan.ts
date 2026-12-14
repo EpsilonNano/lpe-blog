@@ -7,7 +7,6 @@ const theTrojan: Publication = {
     'Stories and news from the North Park Collegiate Students\' Council.',
   organization: 'North Park Collegiate Students\' Council',
   logo: 'publications/the-trojan/logo.svg',
-  // Cropped monochrome: https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05
   cover: 'publications/the-trojan/cover.webp',
   favicon: 'publications/the-trojan/favicon.svg',
   touchIcon: 'publications/the-trojan/apple-touch-icon.png',

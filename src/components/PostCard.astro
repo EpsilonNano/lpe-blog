@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import CoverPhoto from './CoverPhoto.astro';
 import type { Publication } from '../publications';
 import { base } from '../publications';
 import { postSlug, type Post } from '../lib/content';
@@ -19,13 +19,13 @@ const date = formatDate(post.data.publishDate);
 <article class:list={['post-card', { 'has-thumbnail': !!post.data.thumbnail }]}>
   {
     post.data.thumbnail && (
-      <Image
-        src={post.data.thumbnail}
-        alt=""
-        class="post-thumbnail"
-        widths={[400, 800]}
-        sizes="(max-width: 30rem) 7.5rem, 11rem"
-      />
+      <div class="post-thumbnail glass-photo">
+        <CoverPhoto
+          src={post.data.thumbnail}
+          widths={[400, 800]}
+          sizes="(max-width: 30rem) 7.5rem, 11rem"
+        />
+      </div>
     )
   }
   <h2>

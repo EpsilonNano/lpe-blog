@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Book from '../components/Book.astro';
+import CoverPhoto from '../components/CoverPhoto.astro';
 import { getPublications, base } from '../publications';
 
 const publications = getPublications()
@@ -29,7 +30,7 @@ const publications = getPublications()
     <div class="publication-grid">
       {publications.map(pub => (
         <a class="publication-card cover" href={`${base}/${pub.slug}/`}>
-          {pub.cover && <img src={`${base}/${pub.cover}`} alt="" />}
+          {pub.cover && <CoverPhoto src={`${base}/${pub.cover}`} />}
           <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
           <h3>{pub.name}</h3>
           <p>{pub.description}</p>
@@ -69,7 +70,6 @@ const publications = getPublications()
   .publication-card { min-height: clamp(13rem, 19vw, 17rem); }
   .publication-card svg { position: absolute; right: 1.4rem; top: 1.4rem; }
   .publication-card h3 { font-size: clamp(1.55rem, 2.3vw, 2rem); margin: 0; }
-  .publication-card:hover img { transform: scale(1.04); }
   @media(max-width: 44rem) {
     .hero { grid-template-columns: 1fr; padding: 3rem 0 2rem; gap: 2rem; }
     .hero h1 { font-size: clamp(2.8rem, 13vw, 4rem); }

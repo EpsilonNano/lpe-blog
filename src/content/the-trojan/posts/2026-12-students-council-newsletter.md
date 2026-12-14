@@ -2,6 +2,7 @@
 title: "Students' Council November 2026 Newsletter"
 description: "North Park's Got Talent returned after two years off, and we spent a Night in Paris at Semi-Formal!"
 publishDate: 2026-12-01
+thumbnail: ../images/nov-2026-cover.jpg
 author: "Students' Council"
 tags: ["announcement"]
 draft: false

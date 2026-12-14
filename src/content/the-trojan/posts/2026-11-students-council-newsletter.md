@@ -2,6 +2,7 @@
 title: "Students' Council October 2026 Newsletter"
 description: "Senior Sunrise, Grade 9 Night, Homecoming, Spirit Week, and more: a recap of the first two months of the school year from Students' Council."
 publishDate: 2026-11-01
+thumbnail: ../images/oct-2026-cover.jpg
 author: "Students' Council"
 tags: ["announcement"]
 draft: false

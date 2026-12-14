@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import CoverPhoto from '../components/CoverPhoto.astro';
 import Base from './Base.astro';
 import TagList from '../components/TagList.astro';
 import type { Publication } from '../publications';
@@ -43,13 +43,13 @@ const ogImage = post.data.thumbnail?.src;
     <a class="back-link" href={`${pubBase}/`}>← Back to {publication.name}</a>
     {
       post.data.thumbnail && (
-        <Image
-          class="article-thumbnail"
-          src={post.data.thumbnail}
-          alt=""
-          widths={[800, 1200, 1600]}
-          sizes="(max-width: 42rem) 100vw, 42rem"
-        />
+        <div class="article-thumbnail glass-photo">
+          <CoverPhoto
+            src={post.data.thumbnail}
+            widths={[800, 1200, 1600]}
+            sizes="(max-width: 42rem) 100vw, 42rem"
+          />
+        </div>
       )
     }
     <article class="prose">
