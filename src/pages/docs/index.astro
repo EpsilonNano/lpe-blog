@@ -1,0 +1,254 @@
+---
+import Base from '../../layouts/Base.astro';
+import { base } from '../../publications';
+
+const exampleConfig = `import type { Publication } from './types';
+
+const myPub: Publication = {
+  slug: 'my-pub',                    // URL: /lpe-blog/my-pub/
+  name: 'My Publication',
+  description: 'What this publication is about.',
+  organization: 'My Organization',
+  // Optional branding:
+  // logo: 'publications/my-pub/logo.svg',
+  // favicon: 'publications/my-pub/favicon.svg',
+  theme: { accent: '#0b5fff', accentDark: '#6ea8ff' },
+  nav: [{ label: 'About', href: '/about/' }],
+  footer: { text: 'My Organization', showAttribution: true },
+  features: { search: true, rss: true },
+};
+
+export default myPub;`;
+
+const examplePost = `---
+title: "Hello, world"
+description: "My first post."
+publishDate: 2026-12-01
+author: "Your Name"
+tags: ["news"]
+---
+
+Write in Markdown here.`;
+
+---
+
+<Base
+  title="Documentation: LPE Blog"
+  description="How LPE Blog works: architecture, publication configuration, content authoring, images in posts, deployment, and how to create your own publication."
+>
+  <div class="docs-layout">
+    <nav aria-label="Contents">
+      <h2>Contents</h2>
+      <button aria-controls="contents" type="button">Contents</button>
+      <ul id="contents">
+        <li><a href="#concepts">Concepts</a></li>
+        <li><a href="#architecture">Repository layout</a></li>
+        <li><a href="#routing">How routing and context work</a></li>
+        <li><a href="#create">Create a publication</a></li>
+        <li><a href="#writing">Writing posts</a></li>
+        <li><a href="#configuration">Configuration reference</a></li>
+        <li><a href="#pages">Custom pages</a></li>
+        <li><a href="#images">Images in posts</a></li>
+        <li><a href="#feeds">Feeds, sitemap, and SEO</a></li>
+        <li><a href="#development">Local development</a></li>
+        <li><a href="#deployment">Deployment</a></li>
+        <li><a href="#principles">Design principles</a></li>
+      </ul>
+    </nav>
+    <script>
+      const contents = document.querySelector<HTMLButtonElement>('[aria-controls="contents"]')!;
+      contents.setAttribute('aria-expanded', 'false');
+      contents.onclick = () => {
+        contents.setAttribute('aria-expanded', String(contents.getAttribute('aria-expanded') !== 'true'));
+      };
+    </script>
+
+  <article class="prose docs">
+    <h1>Documentation</h1>
+    <p>
+      LPE Blog uses <a href="https://astro.build">Astro</a> to publish independent sites
+      from one repository. To get started, <a href="#development">run the site locally</a>
+      and <a href="#create">create a publication</a>.
+    </p>
+    <h2 id="concepts">Concepts</h2>
+    <div class="docs-grid">
+      <div>
+        <h3>Platform</h3>
+        <p>
+          The project-level pages: the <a href={`${base}/`}>landing page</a>, this documentation,
+          and the platform's own branding. The platform is not a publication and has no posts.
+        </p>
+      </div>
+      <div>
+        <h3>Publication</h3>
+        <p>
+          A self-contained site under <code>{base}/&lt;slug&gt;/</code>: its own homepage, posts,
+          pages, search, and RSS feed. Tags remain on posts as searchable
+          metadata; there are no separate tag pages. A publication is a config file
+          plus whatever Markdown you write for it.
+        </p>
+      </div>
+    </div>
+
+    <h2 id="architecture">Repository layout</h2>
+    <pre class="terminal"><code>{`src/
+├── publications/          # Publication registry & configs
+│   ├── index.ts           #   auto-discovers every *.ts config in this folder
+│   ├── types.ts           #   Publication type definition
+│   ├── the-trojan.ts      #   The Trojan config
+│   └── demo.ts            #   Demo config
+├── content/
+│   ├── the-trojan/
+│   │   ├── posts/         #   Markdown posts (\`<slug>.md\`)
+│   │   ├── pages/         #   Markdown pages (e.g. about.md → /the-trojan/about/)
+│   │   └── images/        #   Images referenced by posts
+│   └── demo/…
+├── pages/
+│   ├── index.astro        # Platform landing page
+│   ├── docs/              # This documentation
+│   └── [publication]/     # Everything publication-scoped is generated here
+├── components/            # Shared components (Header, Footer, PostCard, …)
+├── layouts/               # Base + Article layouts
+└── styles/global.css      # One stylesheet, themed per publication via CSS variables`}</code></pre>
+
+    <h2 id="routing">How routing and context work</h2>
+    <ol>
+      <li>
+        The dynamic route <code>src/pages/[publication]/</code> calls <code>getStaticPaths()</code>,
+        which asks the registry for every configured publication and emits one static path per publication. This happens at build time, never per request.
+      </li>
+      <li>
+        The resolved <strong>publication object is passed down as an explicit prop</strong> to layouts and
+        components. There is no global mutable state and no client-side pathname sniffing.
+      </li>
+      <li>
+        Every internal link is built with <code>{base}/&lt;slug&gt;/…</code> prefixes, so navigation stays
+        inside the current publication. Links never silently jump to a different publication.
+      </li>
+      <li>
+        Type checks and reserved slugs (<code>docs</code>, <code>about</code>, <code>blog</code>,
+        <code>posts</code>, …) are validated when the registry loads. An invalid or duplicate slug fails
+        the build with a clear error.
+      </li>
+    </ol>
+
+    <h2 id="create">Create a publication</h2>
+    <p>Three steps, in a clone of this repository (<code>npm install</code> first). No engine changes are needed:</p>
+    <ol>
+      <li>
+        <strong>Add a config</strong> at <code>src/publications/my-pub.ts</code>:
+        <pre class="terminal"><code>{exampleConfig}</code></pre>
+      </li>
+      <li>
+        <strong>Add content</strong>:
+        <pre class="terminal"><code>{`mkdir -p src/content/my-pub/posts
+$EDITOR src/content/my-pub/posts/hello.md`}</code></pre>
+        with frontmatter like:
+        <pre class="terminal"><code>{examplePost}</code></pre>
+      </li>
+      <li>
+        <strong>Build</strong> with <code>npm run build</code>. Your publication is live at
+        <code>{base}/my-pub/</code> with a homepage, post pages, search, and RSS. The header
+        carries a search bar that queries the publication's index as you type;
+        <code>/search/</code> is the full search page (its results are rendered with
+        JavaScript). Delete the config file and the content folder, and it is gone.
+      </li>
+    </ol>
+
+    <h2 id="writing">Writing posts</h2>
+    <ul>
+      <li>Posts live in <code>src/content/&lt;publication&gt;/posts/&lt;slug&gt;.md</code>. The filename becomes the URL slug, so <code>2026-12-launch.md</code> is served at <code>/&lt;slug&gt;/posts/2026-12-launch/</code>.</li>
+      <li>Frontmatter: <code>title</code>, <code>description</code> (≤ 200 chars), <code>publishDate</code>, <code>author</code> (defaults to <code>Staff</code>), <code>tags</code> (searchable metadata; there are no tag index pages), <code>draft</code>, optional <code>thumbnail</code>.</li>
+      <li><code>draft: true</code> keeps the post out of listings, feeds, search, and the build entirely.</li>
+      <li>Put images in <code>src/content/&lt;publication&gt;/images/</code> and reference them relatively (<code>../images/photo.webp</code>). They are optimized at build time.</li>
+      <li>The template at <code>src/content/the-trojan/posts/template.md</code> documents every option inline.</li>
+    </ul>
+
+    <h2 id="configuration">Configuration reference</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>slug</code></td><td>string, required</td><td>URL slug. Lowercase letters, digits, hyphens. Must not be a reserved platform slug.</td></tr>
+        <tr><td><code>name</code></td><td>string, required</td><td>Display name used in headers, feeds, and titles.</td></tr>
+        <tr><td><code>description</code></td><td>string, required</td><td>One-line description (SEO + showcase cards).</td></tr>
+        <tr><td><code>organization</code></td><td>string?</td><td>Publisher, used for copyright and structured data.</td></tr>
+        <tr><td><code>logo</code> / <code>favicon</code></td><td>string?</td><td>Path relative to site base, e.g. <code>publications/my-pub/logo.svg</code> (files live in <code>public/</code>).</td></tr>
+        <tr><td><code>cover</code></td><td>string?</td><td>Landscape image path relative to the site base. The directory and homepage crop it to fit, so keep the subject near the center.</td></tr>
+        <tr><td><code>theme.accent</code> / <code>theme.accentDark</code></td><td>string?</td><td>Accent color for light/dark mode. Defaults to the platform blue.</td></tr>
+        <tr><td><code>nav</code></td><td>array?</td><td><code>&#123; label, href &#125;</code> items. Hrefs starting with <code>/</code> resolve inside the publication; absolute URLs are used as-is. Defaults to Home.</td></tr>
+        <tr><td><code>footer.text</code></td><td>string?</td><td>Copyright line.</td></tr>
+        <tr><td><code>footer.showAttribution</code></td><td>boolean?</td><td>Show "Powered by LPE Blog" (default <code>true</code>). The Trojan sets this to <code>false</code>.</td></tr>
+        <tr><td><code>socials</code></td><td>array?</td><td><code>&#123; label, href &#125;</code> links rendered in the footer.</td></tr>
+        <tr><td><code>seo</code></td><td>object?</td><td><code>title</code>, <code>description</code>, <code>image</code> overrides.</td></tr>
+        <tr><td><code>features</code></td><td>object?</td><td><code>search</code>, <code>rss</code>. Each defaults to <code>true</code>. A disabled feature is not built and returns 404. <code>search</code> renders the header search bar plus <code>/search/</code>.</td></tr>
+        <tr><td><code>listed</code></td><td>boolean?</td><td>Show on the platform showcase (default <code>true</code>).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="pages">Custom pages</h2>
+    <p>
+      Markdown files in <code>src/content/&lt;publication&gt;/pages/</code> are served at
+      <code>/&lt;publication&gt;/&lt;name&gt;/</code>. Frontmatter needs <code>title</code> and optionally
+      <code>description</code>. Reserved names (<code>posts</code>, <code>search</code>,
+      <code>subscribe</code>) are rejected at build time.
+    </p>
+
+    <h2 id="images">Images in posts</h2>
+    <p>
+      Images are ordinary Markdown, embedded wherever they belong in the story. Put files in
+      <code>src/content/&lt;publication&gt;/images/</code> and reference them with a relative path:
+    </p>
+    <pre class="terminal"><code>{`![Wide shot of the lit stage](../images/stage.webp)
+
+*Opening number*`}</code></pre>
+    <p>
+      The text in <code>![...]</code> is the alt text. Write it for every image, describing what
+      someone who cannot see the image needs to know. A caption is just an italic line in the
+      paragraph right after the image. Images are optimized at build time, and because they're
+      ordinary relative references they also render correctly when browsing the repository on
+      GitHub. Only commit images you're allowed to make public.
+    </p>
+    <p>
+      When full-resolution originals live elsewhere, for example in a Google Drive folder shared
+      with the intended audience or a school-gated Microsoft SharePoint gallery, don't commit
+      large files. Link out in the Markdown body instead, wherever it fits in the story (near the
+      top often works best), and say so nearby if access is restricted, like
+      “access requires a school account.” <strong>Authentication is handled by that service, never
+      by LPE Blog</strong>, and no private assets are embedded:
+    </p>
+    <pre class="terminal"><code>{`[View the full gallery](https://example.com/gallery). Access requires a school account.`}</code></pre>
+
+    <h2 id="feeds">Feeds, sitemap, and SEO</h2>
+    <ul>
+      <li>Each publication serves RSS at <code>/&lt;publication&gt;/rss.xml</code> (toggle with <code>features.rss</code>). A plain-language subscribe page lives at <code>/&lt;publication&gt;/subscribe/</code>; the footer links there.</li>
+      <li>The sitemap is generated automatically and excludes search pages and the 404.</li>
+      <li>Every page sets canonical URLs, Open Graph/Twitter metadata, and article <code>og:type</code> with <code>article:published_time</code> where applicable.</li>
+    </ul>
+
+    <h2 id="development">Local development</h2>
+    <pre class="terminal"><code>{`npm install
+npm run dev       # dev server at http://localhost:4321${base}/
+npm run build     # static build into dist/
+npm run preview   # serve the production build locally`}</code></pre>
+
+    <h2 id="deployment">Deployment</h2>
+    <p>
+      The repository deploys to GitHub Pages via <code>.github/workflows/deploy.yml</code> on every push
+      to <code>main</code>. <code>astro.config.mjs</code> pins <code>site</code> (the origin) and
+      <code>base</code> (the project path, <code>/lpe-blog</code>); every internal link is base-aware, so
+      forking only requires editing those two values. In <strong>Settings → Pages</strong>, set the source
+      to <strong>GitHub Actions</strong>. No server, database, or environment variables are required.
+    </p>
+
+    <h2 id="principles">Design principles</h2>
+    <ul>
+      <li><strong>Configuration over code.</strong> Publications are data, not forks.</li>
+      <li><strong>Static everything.</strong> No runtime services; git is the database.</li>
+      <li><strong>Markdown-first.</strong> Writers never touch components.</li>
+      <li><strong>Accessibility.</strong> Semantic HTML and skip links; writers are responsible for alt text on images they embed.</li>
+      <li><strong>Independent publications.</strong> A publication can run completely unbranded, so readers of one publication never meet the others. The Trojan sets <code>footer.showAttribution: false</code> and links nowhere near the platform.</li>
+      <li><strong>No lock-in.</strong> Each publication is plain Markdown plus one config file, so it can be moved to its own repository later.</li>
+    </ul>
+  </article>
+  </div>
+</Base>

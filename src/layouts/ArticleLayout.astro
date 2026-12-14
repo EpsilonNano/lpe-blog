@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import TagList from '../components/TagList.astro';
+import type { Publication } from '../publications';
+import { publicationBase } from '../publications';
+import { getPublishedPosts, postSlug, type Post } from '../lib/content';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  post: Post;
+  publication: Publication;
+}
+
+const { post, publication } = Astro.props;
+const pubBase = publicationBase(publication);
+
+const date = formatDate(post.data.publishDate);
+
+const related = (
+  post.data.tags.length > 0
+    ? (await getPublishedPosts(publication.slug)).filter(
+        (p) =>
+          p.id !== post.id &&
+          p.data.tags.some((t) => post.data.tags.includes(t))
+      )
+    : []
+).slice(0, 3);
+
+const ogImage = post.data.thumbnail?.src;
+---
+
+<Base
+  title={`${post.data.title}: ${publication.name}`}
+  description={post.data.description}
+  publication={publication}
+  ogType="article"
+  publishedTime={post.data.publishDate}
+  author={post.data.author}
+  ogImage={ogImage}
+>
+  <div class="article-wrap">
+    <a class="back-link" href={`${pubBase}/`}>← Back to {publication.name}</a>
+    {
+      post.data.thumbnail && (
+        <Image
+          class="article-thumbnail"
+          src={post.data.thumbnail}
+          alt=""
+          widths={[800, 1200, 1600]}
+          sizes="(max-width: 42rem) 100vw, 42rem"
+        />
+      )
+    }
+    <article class="prose">
+      <header>
+        <h1>{post.data.title}</h1>
+        <p class="post-meta">
+          <time datetime={post.data.publishDate.toISOString()}>{date}</time>
+          {post.data.author && <> · {post.data.author}</>}
+        </p>
+      </header>
+
+      <slot />
+      {publication.features?.search !== false && <TagList tags={post.data.tags} publicationSlug={publication.slug} />}
+    </article>
+
+    {
+      related.length > 0 && (
+        <aside class="related">
+          <h2>More from {publication.name}</h2>
+          <ul>
+            {related.map((p) => (
+              <li>
+                <a href={`${pubBase}/posts/${postSlug(p)}/`}>{p.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+</Base>

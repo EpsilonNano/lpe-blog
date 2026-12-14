@@ -1,0 +1,25 @@
+---
+import { base } from '../publications';
+
+interface Props {
+  tags: string[];
+  /** Publication slug, used to build search URLs scoped to the publication. */
+  publicationSlug: string;
+}
+
+const { tags, publicationSlug } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="tag-list" aria-label="Tags">
+      {tags.map((tag) => (
+        <li>
+          <a class="tag-chip" href={`${base}/${publicationSlug}/search/?q=${encodeURIComponent(tag)}`} title={`Search for “${tag}”`}>
+            {tag}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

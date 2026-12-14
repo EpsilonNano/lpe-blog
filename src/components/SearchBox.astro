@@ -1,0 +1,188 @@
+---
+import type { Publication } from '../publications';
+import { base, publicationBase } from '../publications';
+
+interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+const searchUrl = `${publicationBase(publication)}/search/`;
+const indexUrl = `${base}/${publication.slug}/search-index.json`;
+---
+
+<form class="site-search" role="search" action={searchUrl} method="get" data-index-url={indexUrl} id="site-search">
+  <label class="visually-hidden" for="site-search-input">Search {publication.name}</label>
+  <input
+    id="site-search-input"
+    type="search"
+    name="q"
+    role="combobox"
+    aria-expanded="false"
+    aria-controls="site-search-results"
+    aria-autocomplete="list"
+    aria-activedescendant=""
+    placeholder={`Search ${publication.name}…`}
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+  />
+  <ul id="site-search-results" class="site-search-results" role="listbox" aria-label="Search results" hidden></ul>
+  <span id="site-search-status" class="visually-hidden" role="status" aria-live="polite"></span>
+</form>
+
+<script>
+  interface SearchEntry {
+    title: string;
+    description: string;
+    author: string;
+    tags: string[];
+    date: string;
+    url: string;
+  }
+
+  const form = document.getElementById('site-search') as HTMLFormElement | null;
+  const input = document.getElementById('site-search-input') as HTMLInputElement | null;
+  const list = document.getElementById('site-search-results') as HTMLUListElement | null;
+  const status = document.getElementById('site-search-status');
+
+  if (form && input && list && status) {
+    let entries: SearchEntry[] | null = null;
+    let loading: Promise<SearchEntry[]> | null = null;
+    let matches: SearchEntry[] = [];
+    let active = -1;
+
+    const escapeHtml = (s: string) =>
+      s.replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string)
+      );
+
+    const load = (): Promise<SearchEntry[]> => {
+      if (entries) return Promise.resolve(entries);
+      if (!loading) {
+        loading = fetch(form.dataset.indexUrl!)
+          .then((res) => (res.ok ? res.json() : []))
+          .then((data: SearchEntry[]) => (entries = data))
+          .catch(() => (entries = []));
+      }
+      return loading;
+    };
+
+    const setActive = (index: number) => {
+      active = index;
+      const options = list.querySelectorAll<HTMLElement>('[role="option"]');
+      options.forEach((opt, i) => {
+        opt.setAttribute('aria-selected', String(i === active));
+        if (i === active) input.setAttribute('aria-activedescendant', opt.id);
+      });
+      if (active === -1) input.setAttribute('aria-activedescendant', '');
+    };
+
+    const close = () => {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      setActive(-1);
+    };
+
+    const render = (found: SearchEntry[], query: string) => {
+      matches = found.slice(0, 8);
+      active = -1;
+      input.setAttribute('aria-activedescendant', '');
+      if (!query) {
+        list.hidden = true;
+        list.innerHTML = '';
+        status.textContent = '';
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      status.textContent =
+        found.length === 0
+          ? `No results for "${query}"`
+          : `${found.length} ${found.length === 1 ? 'result' : 'results'} for "${query}"`;
+      if (matches.length === 0) {
+        list.innerHTML = '<li class="site-search-empty">No matches</li>';
+      } else {
+        list.innerHTML = matches
+          .map(
+            (post, i) => `<li role="option" id="site-search-option-${i}" aria-selected="false">
+              <a href="${escapeHtml(post.url)}">
+                <span class="result-title">${escapeHtml(post.title)}</span>
+                <span class="result-meta">${escapeHtml(post.date)} · ${escapeHtml(post.author)}${
+                  post.tags.length ? ' · ' + post.tags.map(escapeHtml).join(', ') : ''
+                }</span>
+              </a>
+            </li>`
+          )
+          .join('');
+      }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+
+    const run = async (raw: string) => {
+      const query = raw.trim().toLowerCase();
+      if (!query) return render([], '');
+      const all = await load();
+      const found = all.filter((post) =>
+        [post.title, post.description, post.author, post.tags.join(' ')]
+          .join(' ')
+          .toLowerCase()
+          .includes(query)
+      );
+      render(found, query);
+    };
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => run(input.value), 120);
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (list.hidden || matches.length === 0) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const query = input.value.trim().toLowerCase();
+          if (query) run(query);
+        }
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive((active + 1) % matches.length);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive((active - 1 + matches.length) % matches.length);
+      } else if (event.key === 'Enter' && active >= 0) {
+        event.preventDefault();
+        window.location.href = matches[active].url;
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    input.addEventListener('focus', () => {
+      // Warm the index on first focus so typing feels instant.
+      load();
+      if (input.value.trim()) run(input.value);
+    });
+
+    form.addEventListener('submit', (event) => {
+      if (active >= 0 && matches[active]) {
+        event.preventDefault();
+        window.location.href = matches[active].url;
+      }
+      // Otherwise let the browser GET to /search/?q=… (works without JS too).
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!form.contains(event.target as Node)) close();
+    });
+
+    list.addEventListener('mousedown', (event) => {
+      // Keep focus on the input so keyboard nav survives a click-through.
+      event.preventDefault();
+    });
+  }
+</script>

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Book from '../components/Book.astro';
+import { getPublications, base } from '../publications';
+
+const publications = getPublications()
+  .filter((p) => p.listed !== false)
+  .sort((a, b) => Number(a.slug === 'demo') - Number(b.slug === 'demo'));
+---
+
+<Base title="LPE Blog: Publish with Markdown"
+  description="An open-source publishing tool for running independent blogs and newsletters from a single Git repository.">
+  <section class="hero">
+    <div>
+      <h1>Publish with<br/>Markdown.</h1>
+      <p>Run multiple blogs and newsletters from one Git repository with LPE Blog.</p>
+      <div class="actions">
+        <a class="button primary" href={`${base}/docs/#create`}>Get started
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>
+        </a>
+        <a class="button" href={`${base}/demo/`}>View demo</a>
+      </div>
+    </div>
+    <Book />
+  </section>
+
+  <section id="publications">
+    <h2>Publications</h2>
+    <div class="publication-grid">
+      {publications.map(pub => (
+        <a class="publication-card cover" href={`${base}/${pub.slug}/`}>
+          {pub.cover && <img src={`${base}/${pub.cover}`} alt="" />}
+          <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          <h3>{pub.name}</h3>
+          <p>{pub.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 47% 53%;
+    align-items: center;
+    padding-block: clamp(4rem, 7.5vw, 7rem);
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 6.35vw, 5.5rem);
+    font-weight: 560;
+    line-height: 1.01;
+    letter-spacing: -.059em;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: clamp(1rem, 1.45vw, 1.2rem);
+    max-width: 24em;
+    line-height: 1.55;
+    margin: 1.45rem 0 1.9rem;
+  }
+  .actions { display: flex; gap: .7rem; flex-wrap: wrap; }
+  @media (max-width: 52rem) {
+    .button { padding-inline: 1rem; font-size: .875rem; }
+  }
+  #publications { border-top: 1px solid var(--line); padding-top: 2rem; }
+  #publications h2 { margin: 0 0 1.35rem; font-size: 1.45rem; }
+  .publication-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .publication-card { min-height: clamp(13rem, 19vw, 17rem); }
+  .publication-card svg { position: absolute; right: 1.4rem; top: 1.4rem; }
+  .publication-card h3 { font-size: clamp(1.55rem, 2.3vw, 2rem); margin: 0; }
+  .publication-card:hover img { transform: scale(1.04); }
+  @media(max-width: 44rem) {
+    .hero { grid-template-columns: 1fr; padding: 3rem 0 2rem; gap: 2rem; }
+    .hero h1 { font-size: clamp(2.8rem, 13vw, 4rem); }
+    .hero p { margin: 1.1rem 0 1.45rem; }
+    .hero :global(.book) { width: min(84%, 21rem); margin: auto; }
+    .publication-grid { grid-template-columns: 1fr; }
+  }
+</style>
